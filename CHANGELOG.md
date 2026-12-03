@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Admin posts grid: the **Published** column shows, sorts and filters by the date the storefront uses, the publish date or, when none was set, the date the post was created. Until now posts without a publish date had an empty cell and the column's sort arrow did nothing for them.
+
 ## 1.1.2 — 2026-11-14
 
 - **A replaced image now shows up.** An image replaced by a file with the same name (directly on the server, by a deployment or an import) kept showing the old picture: resized copies were made once and never compared with their original again, and clearing Magento's caches did not touch them. A copy older than its original is now made again on the next visit.

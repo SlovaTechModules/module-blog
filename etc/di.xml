@@ -11,13 +11,12 @@
         </arguments>
     </type>
 
-    <virtualType name="Slova\Blog\Model\ResourceModel\Post\Grid\Collection"
-                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+    <type name="Slova\Blog\Model\ResourceModel\Post\Grid\Collection">
         <arguments>
             <argument name="mainTable" xsi:type="string">slova_blog_post</argument>
             <argument name="resourceModel" xsi:type="string">Slova\Blog\Model\ResourceModel\Post</argument>
         </arguments>
-    </virtualType>
+    </type>
 
     <virtualType name="Slova\Blog\Model\ResourceModel\Category\Grid\Collection"
                  type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
