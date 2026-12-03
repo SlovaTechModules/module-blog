@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.3 — 2026-12-03
 
 - Admin posts grid: the **Published** column shows, sorts and filters by the date the storefront uses, the publish date or, when none was set, the date the post was created. Until now posts without a publish date had an empty cell and the column's sort arrow did nothing for them.
 
