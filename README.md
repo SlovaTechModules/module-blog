@@ -1,12 +1,16 @@
-# Slova Blog — a free blog for Magento 2 on Hyvä
+# Slova Blog — a free, shoppable blog for Magento 2, on Hyvä and Luma
 
-A blog for Magento 2 stores on Hyvä that writes like WordPress and loads like the rest of your Hyvä store. Preview a post before you save it, keep drafts, show your products inside your stories, and get WebP images, structured data and zero layout shift without extra work. Free, MIT-licensed, no account and no external service.
+A shoppable blog for Magento 2 stores, on Hyvä and on Luma. Bidirectional links tie your posts to your products: the products appear under the post, ready to add to the cart, and the post appears on the pages of those products. You save and preview a post in one click, sign it with its author and tag it; WebP images, SEO and zero layout shift come without extra work. Free, MIT-licensed, no account and no external service.
 
 It started as the blog of [caruselbooks.ro](https://caruselbooks.ro), a children's book publisher, and was made generic for any store.
 
 ![The blog home on a stock Hyvä store](docs/images/list-desktop.jpg)
 
-<sub>All screenshots: stock Hyvä theme with Magento's sample data. Your theme's colors and fonts apply automatically.</sub>
+<sub>Screenshots: stock Hyvä theme with Magento's sample data, unless they say Luma. Your theme's colors and fonts apply automatically.</sub>
+
+The same blog on Luma:
+
+![The blog home on a stock Luma store](docs/images/list-luma.jpg)
 
 ## Contents
 
@@ -14,23 +18,24 @@ It started as the blog of [caruselbooks.ro](https://caruselbooks.ro), a children
 - [What makes it different](#what-makes-it-different)
 - [Writing a post, step by step](#writing-a-post-step-by-step)
 - [Preview, Save Draft and View Post](#preview-save-draft-and-view-post)
-- [Categories](#categories)
+- [Categories](#categories) · [Tags](#tags) · [Authors](#authors) · [Store views](#store-views)
 - [What visitors see](#what-visitors-see)
-- [The blog on your home page](#the-blog-on-your-home-page)
+- [The blog on your home page](#the-blog-on-your-home-page) · [Posts on the product page](#posts-on-the-product-page) · [RSS feed](#rss-feed)
 - [Settings](#settings)
 - [URLs](#urls) · [SEO](#seo) · [Images and speed](#images-and-speed)
 - [Customizing](#customizing) · [For developers](#for-developers) · [Troubleshooting](#troubleshooting)
-- [Upgrading and uninstalling](#upgrading-and-uninstalling) · [More from Slova](#more-from-slova) · [License](#license)
+- [Upgrading and uninstalling](#upgrading-and-uninstalling) · [More from Slova](#more-from-slova) · [Support and license](#support-and-license)
 
 ## Requirements
 
 | | |
 |---|---|
-| [Magento Open Source](https://business.adobe.com/products/magento/open-source.html) | 2.4.8 (tested on 2.4.8-p5) |
-| [Hyvä Theme](https://www.hyva.io/) | 1.4 or newer (tested on 1.5.3) |
-| PHP | 8.3 – 8.4, with the GD (WebP support) and intl extensions |
+| [Magento Open Source](https://business.adobe.com/products/magento/open-source.html) | 2.4.8 – 2.4.9 (tested on 2.4.8-p5 and 2.4.9) |
+| Adobe Commerce | 2.4.8 – 2.4.9, on-premises and cloud (our tests run on Magento Open Source) |
+| Theme | Luma or a theme based on it, or [Hyvä](https://www.hyva.io/) 1.4 or newer (tested on 1.5.3) |
+| PHP | 8.3 – 8.5, with the GD (WebP support) and intl extensions |
 
-`hyva-themes/magento2-theme-module` comes from Hyvä's own Composer repository, which every Hyvä store already has. Adobe Commerce has not been tested yet.
+One package serves both kinds of theme: the module sees which one a store view uses.
 
 ## Installation
 
@@ -52,34 +57,45 @@ bin/magento cache:flush
 
 ## What makes it different
 
-**Writing feels like WordPress.**
-- **Preview with unsaved changes.** Press *Preview* and the post opens in a new tab exactly as it is in the editor, before you save anything. Magento Open Source has no preview, not even for its own CMS pages.
-- **Drafts that save themselves.** *Save Draft* keeps a post off the site while you work on it. On a draft, *Preview* saves it first, so nothing is lost if you close the tab.
+**Shoppable, in both directions**
+- **Bidirectional links between posts and products.** List SKUs in a post, and the products appear under it with your theme's own product cards (price, Add to Cart, wish list), as a slider on Hyvä and as a product grid on Luma. The same link works the other way: the page of each of those products shows the post, so a visitor who hesitates finds your guide or review right there. You set it once, in the post.
+- **Room for one post or for twenty.** A single post about a product is one wide card, two share the row, and a product with many shows the newest as cards and the rest one click away.
+- **Your choice, post by post.** A switch keeps a post off the product pages when it only names a product in passing.
+- **The blog on your home page** with a standard Magento widget: the newest posts, all or from one category.
+
+**Save & preview, as in WordPress**
+- **Preview with unsaved changes.** Press *Preview* and the post opens in a new tab exactly as it is in the editor. Magento Open Source has no preview, not even for its own CMS pages.
+- **Drafts save themselves.** On a draft, *Preview* saves it first, so nothing is lost if you close the tab. *Save Draft* keeps a post off the site while you work on it.
 - **Previewing never touches a live post.** Visitors keep seeing the saved version until you press Save.
 - **View Post** jumps to the public page, and every post can be **scheduled** with a future publish date.
 
-**Every post looks finished, whatever pictures you have.**
+**Authors**
+- **Real people behind the posts.** Name, role, photo and bio, next to the date and in a box under the text, and a page for each author with all their posts.
+- **Known to search engines.** The author, with their profiles elsewhere, is in the post's structured data.
+
+**Tags**
+- **Typed in the post form,** with suggestions from the ones you already use, so the same word is not written in three ways.
+- **A page for each tag,** without thin pages: one with fewer than three posts is kept out of search results.
+
+**Every post looks finished, whatever pictures you have**
 - **The featured image does two jobs.** It is the post's card in the lists and, if you want, a wide banner (hero) at the top of the post.
 - **An intro section replaces the hero** when your picture is not wide: a book cover, a product shot or a portrait sits next to a short text at its natural size, instead of being squeezed into a banner.
 - **A separate square image for phones**, when the wide one does not read well on a small card.
 - **Each image is shown once per page.** If the featured image is also in the text, the banner is left out automatically.
 
-**Built to sell.**
-- **Products inside the story.** List SKUs and a slider of Hyvä product cards (price, Add to Cart, wishlist) appears under the post.
-- **The blog on your home page** with a standard Magento widget: the newest posts, all or from one category.
-
-**Fast and clean, with no extra work.**
+**Fast and clean, with no extra work**
 - **Zero layout shift.** Measured CLS: 0 on the list and on posts, on desktop and on a phone-sized screen.
 - **WebP images sized for every screen**, including the pictures you insert inside the text.
-- **Videos load nothing until clicked.** `[youtube:VIDEO_ID]` shows a thumbnail instead of loading YouTube's player, its scripts and its cookies.
-- **Built for Hyvä.** Works with Alpine's CSP build, needs no Tailwind rebuild and follows your theme's colors.
+- **Videos without YouTube's player.** `[youtube:VIDEO_ID]` shows the video's thumbnail; the player, its scripts and its cookies are not loaded in your page.
+- **Light on both themes.** One small script of its own: no jQuery widgets on Luma, no Tailwind rebuild on Hyvä, and it respects Magento's Content Security Policy. It follows your theme's colors.
 
-**Search engines and links.**
-- **Your own URLs** per store view (`/blog`, `/news`, `/journal`…). Old internal links redirect with a 301.
-- **SEO built in.** `Article` and `BreadcrumbList` structured data, canonical links, Open Graph and Twitter Card tags, and the posts in Magento's XML sitemap.
+**And what you expect from any blog**
+- **SEO built in.** Your own URLs per store view (`/blog`, `/news`, `/journal`…), 301 redirects when an address changes, `Article` and `BreadcrumbList` structured data, canonical links, Open Graph and Twitter Card tags, and the posts in Magento's XML sitemap.
+- **Several languages.** Posts, categories and authors can be limited to the store views you choose.
+- **RSS feed** for feed readers and newsletter tools.
 - **English and Romanian** included.
 
-**What it does not do:** authors, comments and tags; separate content per store view (one set of posts serves all store views); Page Builder; GraphQL; Luma storefronts.
+**What it does not do:** comments, Page Builder and GraphQL.
 
 ## Writing a post, step by step
 
@@ -111,7 +127,7 @@ The content is a standard Magento WYSIWYG editor (Page Builder is turned off on 
 
   The ID is the part after `v=` in the video's address (`https://www.youtube.com/watch?v=aqz-KE-bpKQ`).
 
-**Why a shortcode and not YouTube's embed code?** A normal YouTube embed loads the player, its scripts and its cookies on every visit, before anyone clicks. That costs speed and, in the EU, needs cookie consent. The shortcode shows the video's thumbnail with a play button; nothing from YouTube loads until the visitor clicks, and the video then opens on YouTube. A pasted YouTube or Vimeo `<iframe>` still works, and is lazy-loaded.
+**Why a shortcode and not YouTube's embed code?** A normal YouTube embed loads the player, its scripts and its cookies on every visit, before anyone clicks. That costs speed and, in the EU, needs cookie consent. The shortcode shows the video's thumbnail (a picture from YouTube's image server) with a play button; the player, its scripts and its cookies are not loaded, and a click opens the video on YouTube. A pasted YouTube or Vimeo `<iframe>` still works, and is lazy-loaded.
 
 On the storefront:
 
@@ -156,14 +172,18 @@ With the hero switched off and an intro set, the post opens like this:
 
 On phones the text and the picture stack. Either one can be left empty: text alone or a picture alone spans the full width.
 
-### 5. Categories, related products and publishing
+### 5. Categories, tags, author, related products and publishing
 
-![Categories, related products, Active and Published At](docs/images/admin-publishing.png)
+![Categories, author, related products, Active and Published At](docs/images/admin-publishing.png)
 
 | Field | What it does on the storefront |
 |---|---|
 | **Categories** | Where the post is listed. A post can be in several; the **first** one is its main category: it is named in the breadcrumbs and the title band, highlighted in the category list, and used for the *Previous post / Next post* links. |
-| **Related Products (SKUs)** | SKUs separated by commas or spaces, in the order you want them. They appear under the post as a slider of Hyvä product cards. Unknown SKUs are reported when you save; only enabled products visible in the catalog are shown. |
+| **Tags** | Type a tag and press Enter or a comma; the tags you already use are suggested as you type. They appear as links under the text. Without tags, nothing is shown. See [Tags](#tags). |
+| **Author** | Named next to the date and in a box under the text. Leave it on *No author* and the post looks as if authors did not exist. See [Authors](#authors). |
+| **Related Products (SKUs)** | SKUs separated by commas or spaces, in the order you want them. They appear under the post with your theme's product cards, and the post appears on [their product pages](#posts-on-the-product-page). Unknown SKUs are reported when you save; only enabled products visible in the catalog are shown. |
+| **Show on the Product Page** | On: the pages of those products list the post. Off: the products stay under the post, but their pages do not mention it. For a post that only names a product in passing. |
+| **Store View** | Only on stores with more than one store view. Where the post is shown. See [Store views](#store-views). |
 | **Active** | Off: the post is a draft, not visible anywhere. |
 | **Published At** | Empty: the post shows its creation date. A date in the future **schedules** the post: it stays hidden until then. |
 
@@ -221,6 +241,74 @@ The preview link is private and stops working after one hour. It is not indexed 
 | **URL Key** | `/blog/category/news`. Made from the name when left empty. |
 | **Active** | Off: the category page returns "not found" and the category is hidden from the lists (its posts stay visible elsewhere). |
 | **Sort Order** | Order in the category list, lowest first. |
+| **Store View** | Only on stores with more than one store view. Where the category is shown. |
+| **Meta Title**, **Meta Description** | For search engines. The title defaults to the name. |
+
+## Tags
+
+Tags are optional. A category says where a post belongs; a tag says what it is about, across categories: "running", "gift ideas", "winter".
+
+You create them where you need them, **in the post form**: type a tag and press Enter or a comma. The tags already in use are suggested as you type, so the same word does not end up written in three ways. "Running", "running" and "RUNNING" are one tag, and so are "Știri" and "stiri".
+
+Under the post they are small links. A post without tags shows nothing, and no list of tags is added to your blog.
+
+![Tags under a post](docs/images/post-tags.jpg)
+
+Each opens a page with all the posts that have the tag, at `/blog/tag/hiking`:
+
+![A tag page](docs/images/tag-page.jpg)
+
+*Content → Blog → Tags* lists all of them, with the number of posts each has:
+
+![The tags in the admin](docs/images/admin-tags.png)
+
+Open a tag to change it:
+
+| Field | What it does |
+|---|---|
+| **Name** | As shown under the posts and as the heading of the tag page. A new name changes it on all posts. |
+| **URL Key** | `/blog/tag/running`. Made from the name when left empty. When you change it, the old address redirects. |
+| **Meta Title**, **Meta Description** | For search engines. The title defaults to the name. |
+
+Deleting a tag takes it off its posts; the posts stay.
+
+**Tags and search engines.** A page with one or two posts says nothing a visitor would search for, and dozens of such pages can weigh a site down. Tag pages with fewer than three posts are therefore `noindex` and not in the sitemap; from the third post on they are indexed like any other page.
+
+## Authors
+
+*Content → Blog → Authors.*
+
+![An author in the admin](docs/images/admin-author.png)
+
+| Field | What it does |
+|---|---|
+| **Name** | Next to the date of their posts, in the author box and as the heading of the author page. |
+| **Role** | Under the name: *Running coach*, *Editor*… |
+| **URL Key** | `/blog/author/anna-keller`. Made from the name when left empty. |
+| **Photo** | Shown in a circle. A square picture of at least 256×256 works best. |
+| **Bio** | A few sentences. `<strong>…</strong>` and `<em>…</em>` work as in the intro section. |
+| **Profiles Elsewhere** | Web addresses of the same person on other sites, one per line (LinkedIn, Wikipedia…). They are not shown on the page: they go into the structured data as `sameAs`, so search engines know who the author is. |
+| **Active** | Off: the author page returns "not found" and posts no longer name the author. |
+
+Choose the author in the post editor. The post then shows the name next to the date and, under the text, a box (it can be switched off in the [settings](#settings)):
+
+![The author box under a post](docs/images/author-box.jpg)
+
+The name links to the author's page, with all their posts:
+
+![An author page](docs/images/author-page.jpg)
+
+Deleting an author keeps the posts, without an author.
+
+## Store views
+
+On a store with more than one store view, posts, categories and authors have a **Store View** field: *All Store Views*, or only the ones you choose. Lists, category counts, the widget, product pages, the RSS feed and the sitemap show each store view its own posts.
+
+**A blog in several languages.** Write each translation as a post of its own and choose its store view. Two posts may use the same URL key as long as no store view shows both, so the English and the German post can both live at `/blog/yoga` of their own store view.
+
+Everything written before version 1.2.0 is shown in all store views. A new store view gets the blog's addresses as soon as you create it.
+
+Tags have no such field: a tag page shows each store view the posts it can see, and returns "not found" where there are none.
 
 ## What visitors see
 
@@ -237,11 +325,13 @@ Note the first card on the phone: it uses the post's **mobile thumbnail** (squar
 **A post page** shows, from top to bottom:
 
 1. the title band with the category name (can be switched off);
-2. the title, the category labels and the date;
+2. the title, the category labels, the author and the date;
 3. the intro section or the hero (or neither);
 4. the content;
-5. the previous / next links within the category;
-6. the related products.
+5. the tags, when the post has any;
+6. the author box, when the post has an author;
+7. the previous / next links within the category;
+8. the related products.
 
 The sidebar shows the categories and, if you choose one in the settings, a CMS block (a promotion, a newsletter form…).
 
@@ -254,7 +344,7 @@ The module adds a standard Magento widget, **Slova Blog: Latest Posts**: the new
 ### Option A: Content → Widgets (recommended)
 
 1. Go to **Content → Elements → Widgets → Add Widget**.
-2. **Type:** *Slova Blog: Latest Posts*. **Design Theme:** your Hyvä theme. Press *Continue*.
+2. **Type:** *Slova Blog: Latest Posts*. **Design Theme:** your theme. Press *Continue*.
 3. **Storefront Properties:** a title for your own reference (for example "Home – latest posts"), the store views, and under *Layout Updates* → *Add Layout Update*: **Display on** *Specified Page* → *CMS Home Page*, **Container** *Main Content Area*.
 4. **Widget Options:** fill them in (see the table below).
 
@@ -277,12 +367,40 @@ The same works in any CMS block, so you can put the latest posts on any page tha
 | Option | Values | Effect |
 |---|---|---|
 | **Heading** | text | Shown above the cards. Empty: no heading. |
-| **Number of Posts** | 1–12, default 3 | How many cards. They form one row of three on desktop, two on tablets, one on phones. |
+| **Number of Posts** | 1–12, default 3 | How many cards. Three on a row on desktop, two on tablets, one on phones. One or two posts fill the row. |
 | **Category** | All categories, or one | Only the newest posts of that category. The link then goes to the category page. |
 | **Show Short Description** | Yes / No | The two-line description under each title. |
 | **Show "View All Posts" Link** | Yes / No | A link to the blog (or to the category) next to the heading. |
 
-The widget's cards use the featured image, cropped to 16:9, and take your accent color. The page cache is refreshed when a post is saved.
+The widget's cards use the featured image and take your accent color. The [settings](#settings) make them large or small (*Card Size outside the Blog*). The page cache is refreshed when a post is saved.
+
+## Posts on the product page
+
+The links between posts and products are bidirectional: the products you list in a post appear under it, and the post appears on their pages. A product page shows the newest posts that have the product among their related products:
+
+![The posts about a product, on its page](docs/images/product-posts.jpg)
+
+There is nothing to fill in on the product: add its SKU to a post and the post appears. A product no post mentions shows nothing. The [settings](#settings) switch the section off, set the number of posts (3 by default) and change its heading.
+
+**A product with one or two posts**, the usual case, has no empty columns. A single post is one wide card, with the picture next to the text, a larger title and a *Read the post* link; two posts take half the width each. The heading follows: "Post about this product" or "Posts about this product".
+
+![A single post about a product](docs/images/product-posts-one.jpg)
+
+![Two posts about a product](docs/images/product-posts-two.jpg)
+
+**A product with many posts** shows the newest three as cards and a button, *See all 12 posts*. It opens the others in place, as a compact list with a small picture and the title, without leaving the product. On phones the cards sit in one row, swiped sideways, so the section stays one card tall however many posts there are.
+
+![All the posts about a product, opened in place](docs/images/product-posts-open.jpg)
+
+**Large or small cards.** Large cards have the picture above the text. Small ones have it next to the text and take about a third of the height, so the product stays the subject of the page; on phones they sit one under the other. Choose in the [settings](#settings), under *Card Size outside the Blog*; the choice also applies to the Latest Posts widget.
+
+![Small cards on a product page](docs/images/product-posts-small.jpg)
+
+**A post that only mentions the product** can stay off its page: turn off *Show on the Product Page* in the post. The product remains under the post.
+
+## RSS feed
+
+The 20 newest posts are at `/blog/rss`, with their short description, date, author and categories. Feed readers find the address by themselves on every blog page; newsletter tools that send new posts automatically ask for it. It can be switched off in the [settings](#settings).
 
 ## Settings
 
@@ -293,17 +411,27 @@ The widget's cards use the featured image, cropped to 16:9, and take your accent
 | Setting | Default | Effect on the storefront |
 |---|---|---|
 | **Blog Title** | "Blog", translated | The title band on the blog home, the browser tab, the breadcrumbs. |
-| **URL Prefix** | `blog` | The blog's address: `/blog`, posts at `/blog/post-url-key`. Several levels are allowed (`news/blog`). **Choose it before you publish:** changing it later makes the old addresses stop working. See [URLs](#urls). |
+| **URL Prefix** | `blog` | The blog's address: `/blog`, posts at `/blog/post-url-key`. Several levels are allowed (`news/blog`). When you change it, the old addresses redirect to the new ones. See [URLs](#urls). |
 | **Category URL Prefix** | `category` | Category pages at `/blog/category/category-url-key`. |
+| **Author URL Prefix** | `author` | Author pages at `/blog/author/author-url-key`. |
+| **Tag URL Prefix** | `tag` | Tag pages at `/blog/tag/tag-url-key`. |
 | **Meta Title** | the blog title | Browser tab and search results for the blog home. |
 | **Meta Description** | empty | Search result snippet for the blog home. |
 | **Posts per Page** | 12 | Cards per page on the blog home and category pages. |
 | **Show Title Band** | Yes | The full-width colored band under the header. With No, the page shows its own heading instead. |
 | **Accent Color** | your theme's primary color | A hex color such as `#0f766e` for the title band, links, category labels, card borders and the widget. |
 | **Card Images** | Fill the frame | *Fill the frame*: card pictures cover their 16:9 frame (square on phones), cropped from the top down. *Show the whole image*: nothing is cropped; pictures of another shape leave empty space. Applies to the blog lists and the widget. |
+| **Card Size outside the Blog** | Large | The cards of the posts on product pages and in the Latest Posts widget. *Large*: the picture above the text. *Small*: the picture next to the text, about a third of the height. The blog's own pages keep their cards. |
 | **Sidebar CMS Block** | None | A CMS block under the categories in the sidebar (desktop). |
-| **Related Products Heading** | "Featured in this post", translated | The heading above the product slider. A bookshop might write "Books in this story". |
+| **Heading for One Related Product** | "Product mentioned in this post", translated | The heading above the product under a post. A bookshop might write "The book in this story". |
+| **Heading for Several Related Products** | "Products mentioned in this post", translated | The same when the post shows two products or more: "The books in this story". Used for one product too when only this heading is filled in. |
+| **Author Box under Posts** | Yes | Photo, role and bio under the posts that have an author. With No, the name next to the date stays. |
+| **Show Posts about the Product** | Yes | The section with posts on product pages. |
+| **Number of Posts** | 3 | How many posts a product page shows as cards, 1–12. When there are more, a button opens the rest as a list. |
+| **Heading for One Post** | "Post about this product", translated | The heading of that section when the product has a single post. |
+| **Heading for Several Posts** | "Posts about this product", translated | The same for two posts or more. Used for one post too when only this heading is filled in. |
 | **Resize and Convert to WebP** | Yes | Turn off to serve the uploaded files unchanged. |
+| **Enable RSS Feed** | Yes | The feed at `/blog/rss`. |
 
 ## URLs
 
@@ -312,8 +440,15 @@ The widget's cards use the featured image, cropped to 16:9, and take your accent
 | Blog home | `/blog` |
 | Category | `/blog/category/{category URL key}` |
 | Post | `/blog/{post URL key}` |
+| Author | `/blog/author/{author URL key}` |
+| Tag | `/blog/tag/{tag URL key}` |
+| RSS feed | `/blog/rss` |
 
-The addresses are URL rewrites built from the prefixes, written for every store view whenever a post or category is saved. Saving new prefixes in the settings rebuilds all of them. **Old addresses then stop working, so choose the prefix before you publish.** After adding a store view, or after changing a prefix with `bin/magento config:set`, rebuild them:
+The addresses are URL rewrites built from the prefixes, written for every store view that shows the post, category or author; tags have theirs in all of them.
+
+**When an address changes, the old one redirects.** A new URL key on a published post, category, author or tag, or a new prefix in the settings, leaves a permanent redirect (301) from the old address straight to the current one, however often it changes. You find these redirects under *Marketing → SEO & Search → URL Rewrites*. Two exceptions: a draft leaves none, because nobody has its address yet; and when a new post takes an address that only redirected until then, the new post wins.
+
+After changing a prefix with `bin/magento config:set`, or after importing posts straight into the database, rebuild the addresses:
 
 ```bash
 bin/magento slova:blog:url-rewrites
@@ -324,9 +459,9 @@ The internal routes (`/blog/post/view/id/7`, or `/blog` when your prefix is some
 ## SEO
 
 - **Canonical link** on every blog page (with `?p=` on later list pages).
-- **Structured data (JSON-LD):** `Article` (headline, dates, image, description, publisher, language) and `BreadcrumbList` on every post.
+- **Structured data (JSON-LD):** `Article` (headline, dates, image, description, publisher, language) and `BreadcrumbList` on every post, with the `author` (a `Person` with name, role, photo, page and profiles) when the post has one and its tags as `keywords`; `ProfilePage` on author pages.
 - **Open Graph and Twitter Card** tags: title, description, image, publish and update times.
-- **XML sitemap:** the blog home, posts and categories are added to Magento's own sitemap (*Marketing → SEO & Search → Site Map*).
+- **XML sitemap:** the blog home, posts, categories, authors and the tags with at least three posts are added to Magento's own sitemap (*Marketing → SEO & Search → Site Map*).
 - **One `<h1>` per page**; meta title, description and robots per post.
 - **Previews** are `noindex` and carry no canonical link or structured data.
 
@@ -342,7 +477,7 @@ The internal routes (`/blog/post/view/id/7`, or `/blog` when your prefix is some
 
 ### Colors and spacing
 
-The styles use custom properties on `.slova-blog-page` (the `<body>` class of every blog page) and `.slova-blog-widget` (the widget). Override them in your theme, for example in `web/tailwind/tailwind-source.css`:
+The styles use custom properties on `.slova-blog-page` (the `<body>` class of every blog page) and `.slova-blog-widget` (the widget). Override them in your theme, for example in `web/tailwind/tailwind-source.css` on Hyvä or `web/css/source/_extend.less` on Luma:
 
 ```css
 .slova-blog-page,
@@ -364,7 +499,7 @@ The styles use custom properties on `.slova-blog-page` (the `<body>` class of ev
 
 ### Layout
 
-Every blog page uses the layout handle `slova_blog_default`; the list pages add `slova_blog_post_list`, posts `slova_blog_post_view`, previews `slova_blog_post_preview`. To add your own block to the sidebar, add it to `sidebar.additional` in your theme's `Slova_Blog/layout/slova_blog_default.xml`:
+Every blog page uses the layout handle `slova_blog_default`; the list pages add `slova_blog_post_list`, posts `slova_blog_post_view`, author pages `slova_blog_author_view`, tag pages `slova_blog_tag_view`, previews `slova_blog_post_preview`. To add your own block to the sidebar, add it to `sidebar.additional` in your theme's `Slova_Blog/layout/slova_blog_default.xml`:
 
 ```xml
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -386,6 +521,8 @@ Templates can be overridden in your theme under `Slova_Blog/templates/` as usual
 
 - **Latest posts in your own template:** use the widget block `Slova\Blog\Block\Widget\LatestPosts` with `posts_count`, `category_id`, `title`, `show_excerpt`, `show_link`. Or use `Slova\Blog\Block\PostList` with `page_size` and a template of your own. Its helpers (`getPosts()`, `getPostUrl()`, `getFeaturedImagePath()`, `processImage()`, `getCategoriesForPost()`, `getFormattedDate()`) do the rest; page title and breadcrumbs are only touched when the `apply_page_meta` argument is true.
 - **URLs:** `Slova\Blog\Model\Url` builds the public addresses; `bin/magento slova:blog:url-rewrites` rebuilds them.
+- **Store views:** `addStoreFilter($storeId)` on the post, category and author collections; `isVisibleInStore($storeId)` on the models. A post saved from code without `store_ids` keeps the store views it has; a new one is shown in all of them.
+- **Tags:** `getTags()` on a post; `addTagFilter($tagId)` on the post collection. From code, set `tag_names` (an array of names) on a post before saving: unknown tags are created. A post saved without it keeps its tags.
 - **Images:** `Slova\Blog\ViewModel\Image::picture()` renders a WebP `<picture>` with width and height for any media path.
 - **Content Security Policy:** the module allows `i.ytimg.com` (video thumbnails) and YouTube / Vimeo frames. Images from other domains inside your posts need to be allowed by your store's CSP, as anywhere else in Magento.
 
@@ -415,7 +552,7 @@ Check that you pressed **Save**: Preview alone never changes a live post. A post
 
 ### Blog URLs return 404 after changing the URL prefix
 
-Saving a new prefix in the settings rebuilds the blog's addresses, and the old ones stop working. If search engines already know the old addresses, add redirects for them under *Marketing → SEO & Search → URL Rewrites*. If you changed the prefix with `bin/magento config:set`, or added a store view, rebuild the addresses yourself:
+Saving a new prefix in the settings rebuilds the blog's addresses and redirects the old ones. If you changed the prefix with `bin/magento config:set`, rebuild them yourself; the old addresses redirect then too:
 
 ```bash
 bin/magento slova:blog:url-rewrites
@@ -423,7 +560,7 @@ bin/magento slova:blog:url-rewrites
 
 ### "These SKUs were not found and have been ignored"
 
-The post was saved, but the related products slider only shows SKUs that exist in your catalog. The message lists the ones it could not find: correct or remove them and save again.
+The post was saved, but the related products only show SKUs that exist in your catalog. The message lists the ones it could not find: correct or remove them and save again.
 
 ### The featured image is missing at the top of a post
 
@@ -440,13 +577,25 @@ On 1.1.1 and earlier, delete `pub/media/slova_blog_resized`; the copies are rebu
 
 ### My video doesn't appear
 
-Write `[youtube:VIDEO_ID]`, where `VIDEO_ID` is the part after `v=` in the YouTube address. The post shows a thumbnail that links to the video: nothing from YouTube loads until a visitor clicks, which is intended.
+Write `[youtube:VIDEO_ID]`, where `VIDEO_ID` is the part after `v=` in the YouTube address. The post shows a thumbnail that links to the video on YouTube; the player is not loaded in your page, which is intended.
 
-### The posts are the same in every store view
+### A post is missing in one store view
 
-By design: one set of posts serves all store views. The settings (title, URL prefixes, colors) and the addresses can differ per store view.
+Check its **Store View** field in the editor: it is shown only in the store views chosen there. Its categories have the same field, and a category hidden in a store view hides only itself, not its posts.
 
-### Authors, comments, tags, Page Builder or GraphQL
+### "A post with this URL key already exists"
+
+Two posts may share a URL key only when no store view shows both. Change the URL key, or the store views of one of them.
+
+### The product page shows no posts
+
+The section appears only for products that are in the **Related Products (SKUs)** of a live post. If the product is there, check *Show on the Product Page* in the post and *Show Posts about the Product* in the settings, then flush the cache.
+
+### A tag page is not in Google
+
+Tag pages are `noindex` until the tag has three posts. See [Tags](#tags).
+
+### Comments, Page Builder or GraphQL
 
 Not included in this version. See [What makes it different](#what-makes-it-different) for what the module does and does not do.
 
@@ -466,11 +615,11 @@ bin/magento cache:flush
 bin/magento module:uninstall Slova_Blog --remove-data
 ```
 
-Uninstalling with `--remove-data` drops the blog tables and deletes the blog's URL rewrites and settings. Remove the widget instances you created first. Uploaded images stay in `pub/media/slova/blog` and the resized copies in `pub/media/slova_blog_resized`; delete those folders yourself if you no longer need them.
+Uninstalling with `--remove-data` drops the blog tables and deletes the blog's URL rewrites, redirects and settings. Remove the widget instances you created first. Uploaded images stay in `pub/media/slova/blog` and the resized copies in `pub/media/slova_blog_resized`; delete those folders yourself if you no longer need them.
 
 ## More from Slova
 
-Other modules for Magento 2 stores on Hyvä, built and run on a real store:
+Other modules for Magento 2, built and run on a real store:
 
 - [Cookie Consent](https://slova.tech/modules/cookie-consent/): a free GDPR cookie banner with Google Consent Mode v2.
 - [Discovery](https://slova.tech/modules/discovery/): search-as-you-type for Hyvä and ElasticSuite.

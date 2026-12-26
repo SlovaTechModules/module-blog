@@ -23,12 +23,22 @@
                 <field id="url_prefix" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>URL Prefix</label>
                     <backend_model>Slova\Blog\Model\Config\Backend\UrlPath</backend_model>
-                    <comment>The blog lives at /prefix, posts at /prefix/post-url-key. Lowercase letters, digits, hyphens; use / for more levels (news/blog). Saving rebuilds the blog URLs; old URLs stop working.</comment>
+                    <comment>The blog lives at /prefix, posts at /prefix/post-url-key. Lowercase letters, digits, hyphens; use / for more levels (news/blog). Saving rebuilds the blog URLs; the old ones redirect to the new ones.</comment>
                 </field>
                 <field id="category_url_prefix" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Category URL Prefix</label>
                     <backend_model>Slova\Blog\Model\Config\Backend\UrlPath</backend_model>
                     <comment>Category pages live at /prefix/category-prefix/category-url-key.</comment>
+                </field>
+                <field id="author_url_prefix" translate="label comment" type="text" sortOrder="35" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Author URL Prefix</label>
+                    <backend_model>Slova\Blog\Model\Config\Backend\UrlPath</backend_model>
+                    <comment>Author pages live at /prefix/author-prefix/author-url-key.</comment>
+                </field>
+                <field id="tag_url_prefix" translate="label comment" type="text" sortOrder="37" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Tag URL Prefix</label>
+                    <backend_model>Slova\Blog\Model\Config\Backend\UrlPath</backend_model>
+                    <comment>Tag pages live at /prefix/tag-prefix/tag-url-key.</comment>
                 </field>
                 <field id="meta_title" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Meta Title</label>
@@ -54,7 +64,7 @@
                 <field id="title_band" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Show Title Band</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment>A full-width band under the header with the blog or category name.</comment>
+                    <comment>A full-width band under the header with the name of the blog, category, author or tag.</comment>
                 </field>
                 <field id="accent_color" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Accent Color</label>
@@ -66,14 +76,68 @@
                     <source_model>Slova\Blog\Model\Config\Source\CardImageFit</source_model>
                     <comment>Fill: every card image fills its frame (16:9, square on phones) and is cropped as needed, keeping the top so heads are not cut. Whole image: nothing is cropped; images of another shape leave empty space, best for book covers or product photos on a transparent background.</comment>
                 </field>
+                <field id="card_size" translate="label comment" type="select" sortOrder="27" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Card Size outside the Blog</label>
+                    <source_model>Slova\Blog\Model\Config\Source\CardSize</source_model>
+                    <comment>For the posts on product pages and in the Latest Posts widget. The blog's own pages keep their cards.</comment>
+                </field>
                 <field id="sidebar_cms_block" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Sidebar CMS Block</label>
                     <source_model>Slova\Blog\Model\Config\Source\CmsBlock</source_model>
                     <comment>Shown in the sidebar under the categories, on the post list and on posts (desktop only).</comment>
                 </field>
+                <field id="related_title_one" translate="label comment" type="text" sortOrder="38" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Heading for One Related Product</label>
+                    <comment>Above the product under a post. Leave both headings empty for "Product mentioned in this post" and "Products mentioned in this post", translated into the store language.</comment>
+                </field>
                 <field id="related_title" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Related Products Heading</label>
-                    <comment>Above the product slider under a post. Leave empty for "Featured in this post", translated into the store language.</comment>
+                    <label>Heading for Several Related Products</label>
+                    <comment>Used for one product too when only this heading is filled in.</comment>
+                </field>
+                <field id="author_box" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Author Box under Posts</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Photo, role and bio of the author, with a link to their page. Only on posts that have an author.</comment>
+                </field>
+            </group>
+
+            <group id="product" translate="label" sortOrder="35" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Product Page</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Posts about the Product</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Under the product: the newest posts that have it among their related products. Nothing is shown for a product no post mentions. Each post has its own switch, Show on the Product Page.</comment>
+                </field>
+                <field id="posts_count" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Number of Posts</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-12</validate>
+                    <comment>From 1 to 12, as cards. When there are more, a button under them opens the rest as a list.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="title_one" translate="label comment" type="text" sortOrder="25" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Heading for One Post</label>
+                    <comment>Leave both headings empty for "Post about this product" and "Posts about this product", translated into the store language.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="title" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Heading for Several Posts</label>
+                    <comment>Used for one post too when only this heading is filled in.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="rss" translate="label" sortOrder="45" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>RSS Feed</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable RSS Feed</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>The 20 newest posts at /prefix/rss, for feed readers and newsletter tools. Blog pages link to it in their head.</comment>
                 </field>
             </group>
 

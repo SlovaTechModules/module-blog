@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">slova_blog_author_listing.slova_blog_author_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="add">
+                <url path="slova_blog/author/newAction"/>
+                <class>primary</class>
+                <label translate="true">New Author</label>
+            </button>
+        </buttons>
+        <spinner>slova_blog_author_columns</spinner>
+        <deps>
+            <dep>slova_blog_author_listing.slova_blog_author_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="slova_blog_author_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <updateUrl path="mui/index/render"/>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">author_id</param>
+            </storageConfig>
+        </settings>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider" name="slova_blog_author_listing_data_source">
+            <settings>
+                <requestFieldName>author_id</requestFieldName>
+                <primaryFieldName>author_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters">
+            <filterSelect name="store_id" provider="${ $.parentName }">
+                <settings>
+                    <captionValue>0</captionValue>
+                    <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                    <label translate="true">Store View</label>
+                    <dataScope>store_id</dataScope>
+                    <imports>
+                        <link name="visible">ns = ${ $.ns }, index = ${ $.index }:visible</link>
+                    </imports>
+                </settings>
+            </filterSelect>
+        </filters>
+        <massaction name="listing_massaction">
+            <action name="delete">
+                <settings>
+                    <type>delete</type>
+                    <label translate="true">Delete</label>
+                    <url path="slova_blog/author/massDelete"/>
+                    <confirm>
+                        <message translate="true">Are you sure you want to delete the selected authors? Their posts stay, without an author.</message>
+                        <title translate="true">Delete Authors</title>
+                    </confirm>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="slova_blog_author_columns">
+        <selectionsColumn name="ids" sortOrder="10">
+            <settings>
+                <indexField>author_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="author_id" sortOrder="20">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="name" sortOrder="30">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Name</label>
+                <sortable>true</sortable>
+                <sorting>asc</sorting>
+            </settings>
+        </column>
+        <column name="job_title" sortOrder="35">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Role</label>
+            </settings>
+        </column>
+        <column name="url_key" sortOrder="40">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">URL Key</label>
+            </settings>
+        </column>
+        <column name="store_id" sortOrder="45" class="Magento\Store\Ui\Component\Listing\Column\Store">
+            <settings>
+                <label translate="true">Store View</label>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+                <sortable>false</sortable>
+            </settings>
+        </column>
+        <column name="is_active" sortOrder="50" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Active</label>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+            </settings>
+        </column>
+        <actionsColumn name="actions" sortOrder="70" class="Slova\Blog\Ui\Component\Listing\Column\AuthorActions">
+            <settings>
+                <indexField>author_id</indexField>
+                <label translate="true">Actions</label>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

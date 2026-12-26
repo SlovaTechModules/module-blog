@@ -10,11 +10,12 @@ namespace Slova\Blog\Model\Post;
 
 use Slova\Blog\Model\ImageUploader;
 use Slova\Blog\Model\RelatedSkuResolver;
+use Slova\Blog\Model\TagNames;
 use Slova\Blog\Model\UrlKeyGenerator;
 
 /**
  * Turns the values of the admin post form into post data: uploaded images moved out of
- * tmp, URL key, publish date, categories, related products. Used by Save, Save Draft
+ * tmp, URL key, publish date, categories, tags, related products. Used by Save, Save Draft
  * and Preview, so a preview shows exactly what a save would store.
  */
 class FormData
@@ -25,11 +26,13 @@ class FormData
      * @param ImageUploader $imageUploader
      * @param UrlKeyGenerator $urlKeyGenerator
      * @param RelatedSkuResolver $relatedSkuResolver
+     * @param TagNames $tagNames
      */
     public function __construct(
         private readonly ImageUploader $imageUploader,
         private readonly UrlKeyGenerator $urlKeyGenerator,
-        private readonly RelatedSkuResolver $relatedSkuResolver
+        private readonly RelatedSkuResolver $relatedSkuResolver,
+        private readonly TagNames $tagNames
     ) {
     }
 
@@ -42,7 +45,7 @@ class FormData
     public function normalize(array $data): array
     {
         foreach (self::IMAGE_FIELDS as $field) {
-            $data[$field] = $this->normalizeImage($data[$field] ?? null);
+            $data[$field] = $this->imageUploader->fromFormValue($data[$field] ?? null);
         }
 
         $source = !empty($data['url_key']) ? (string)$data['url_key'] : (string)($data['title'] ?? '');
@@ -51,12 +54,16 @@ class FormData
         if (empty($data['published_at'])) {
             $data['published_at'] = null;
         }
+        $data['author_id'] = (int)($data['author_id'] ?? 0) ?: null;
 
         $categoryIds = $data['category_ids'] ?? [];
         if (is_string($categoryIds)) {
             $categoryIds = explode(',', $categoryIds);
         }
         $data['category_ids'] = array_values(array_filter(array_map('intval', (array)$categoryIds)));
+
+        $data['tag_names'] = $this->tagNames->split((string)($data['tags'] ?? ''));
+        unset($data['tags']);
 
         $related = $this->relatedSkuResolver->resolve((string)($data['related_skus'] ?? ''));
         unset($data['related_skus']);
@@ -67,26 +74,5 @@ class FormData
         }
 
         return ['data' => $data, 'missing_skus' => $related['missing']];
-    }
-
-    /**
-     * Image uploader value → stored file name (new uploads are moved out of tmp), or null.
-     *
-     * @param mixed $value
-     * @return string|null
-     */
-    private function normalizeImage(mixed $value): ?string
-    {
-        if (is_array($value)) {
-            $item = $value[0] ?? null;
-            $name = is_array($item) ? (string)($item['file'] ?? $item['name'] ?? '') : '';
-            if ($name === '') {
-                return null;
-            }
-            // A path ("folder/x.jpg") was picked from the media gallery: keep it as it is.
-            return str_contains($name, '/') ? ltrim($name, '/') : $this->imageUploader->moveFileFromTmp($name);
-        }
-        $value = trim((string)$value);
-        return $value !== '' ? $value : null;
     }
 }

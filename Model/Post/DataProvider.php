@@ -1,19 +1,26 @@
 <?php
+/**
+ * Slova_Blog
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
 declare(strict_types=1);
 
 namespace Slova\Blog\Model\Post;
 
-use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Framework\Api\SearchCriteriaBuilder;
-use Magento\Framework\App\Filesystem\DirectoryList;
 use Magento\Framework\App\Request\DataPersistorInterface;
-use Magento\Framework\Filesystem;
-use Magento\Framework\UrlInterface;
-use Magento\Store\Model\StoreManagerInterface;
 use Magento\Ui\DataProvider\AbstractDataProvider;
+use Slova\Blog\Model\Form\ImageField;
+use Slova\Blog\Model\Form\StoreField;
 use Slova\Blog\Model\ResourceModel\Post\CollectionFactory;
+use Slova\Blog\Model\ResourceModel\Tag as TagResource;
+use Slova\Blog\Model\Tag;
 
+/**
+ * Data of the post form.
+ */
 class DataProvider extends AbstractDataProvider
 {
     private const IMAGE_FIELDS_BY_FIELDSET = [
@@ -22,19 +29,34 @@ class DataProvider extends AbstractDataProvider
         'seo'     => ['og_image'],
     ];
 
+    /** @var array */
     private array $loadedData = [];
 
+    /**
+     * @param string $name
+     * @param string $primaryFieldName
+     * @param string $requestFieldName
+     * @param CollectionFactory $collectionFactory
+     * @param DataPersistorInterface $dataPersistor
+     * @param ProductRepositoryInterface $productRepository
+     * @param SearchCriteriaBuilder $searchCriteriaBuilder
+     * @param ImageField $imageField
+     * @param StoreField $storeField
+     * @param TagResource $tagResource
+     * @param array $meta
+     * @param array $data
+     */
     public function __construct(
         $name,
         $primaryFieldName,
         $requestFieldName,
         CollectionFactory $collectionFactory,
-        private readonly StoreManagerInterface $storeManager,
         private readonly DataPersistorInterface $dataPersistor,
         private readonly ProductRepositoryInterface $productRepository,
         private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
-        private readonly BackendUrlInterface $backendUrl,
-        private readonly Filesystem $filesystem,
+        private readonly ImageField $imageField,
+        private readonly StoreField $storeField,
+        private readonly TagResource $tagResource,
         array $meta = [],
         array $data = []
     ) {
@@ -42,32 +64,19 @@ class DataProvider extends AbstractDataProvider
         parent::__construct($name, $primaryFieldName, $requestFieldName, $meta, $data);
     }
 
+    /**
+     * @inheritDoc
+     */
     public function getMeta(): array
     {
-        $meta = parent::getMeta();
-        $galleryConfig = [
-            'mediaGallery' => [
-                'openDialogUrl'   => $this->backendUrl->getUrl('cms/wysiwyg_images/index'),
-                'openDialogTitle' => (string) __('Choose Image'),
-                'storeId'         => (int) $this->storeManager->getStore()->getId(),
-            ],
-        ];
-
-        foreach (self::IMAGE_FIELDS_BY_FIELDSET as $fieldset => $fields) {
-            foreach ($fields as $field) {
-                if (isset($meta[$fieldset]['children'][$field])) {
-                    $existing = $meta[$fieldset]['children'][$field]['arguments']['data']['config'] ?? [];
-                    $meta[$fieldset]['children'][$field]['arguments']['data']['config'] = array_merge(
-                        $existing,
-                        $galleryConfig
-                    );
-                }
-            }
-        }
-
-        return $meta;
+        $meta = $this->storeField->addMeta(parent::getMeta());
+        $meta['general']['children']['tags']['arguments']['data']['config']['knownTags'] = $this->tagResource->getNames();
+        return $this->imageField->addGallery($meta, self::IMAGE_FIELDS_BY_FIELDSET);
     }
 
+    /**
+     * @inheritDoc
+     */
     public function getData(): array
     {
         if (!empty($this->loadedData)) {
@@ -75,44 +84,32 @@ class DataProvider extends AbstractDataProvider
         }
 
         $items = $this->collection->getItems();
-        $mediaUrl = $this->storeManager->getStore()->getBaseUrl(UrlInterface::URL_TYPE_MEDIA);
-
         if (!$items) {
+            // Text, not numbers: the form's switches compare strictly and would show "No".
             $this->loadedData[''] = [
-                'is_active'           => 1,
-                'show_featured_image' => 1,
+                'is_active'           => '1',
+                'show_featured_image' => '1',
+                'show_on_product'     => '1',
                 'meta_robots'         => 'INDEX,FOLLOW',
                 'category_ids'        => [],
+                'store_ids'           => ['0'],
             ];
         }
 
         foreach ($items as $post) {
-            $data = $post->getData();
-            $id = (int)$post->getData('post_id');
-
-            foreach (['featured_image', 'og_image', 'side_image', 'thumbnail_mobile'] as $field) {
-                if (!empty($data[$field]) && !is_array($data[$field])) {
-                    $value = (string)$data[$field];
-                    $relativePath = str_contains($value, '/') ? ltrim($value, '/') : 'slova/blog/' . $value;
-                    $data[$field] = [array_merge(
-                        ['name' => $value, 'url' => $mediaUrl . $relativePath],
-                        $this->getFileInfo($relativePath)
-                    )];
-                }
-            }
-
+            $data = $this->withImageValues($post->getData());
             $data['category_ids'] = $post->getCategoryIds();
+            $data['store_ids'] = $this->storeField->getValue($post);
+            $data['tags'] = implode(', ', array_map(static fn (Tag $tag): string => (string)$tag->getName(), $post->getTags()));
             $data['related_skus'] = $this->productIdsToSkus($post->getProductIds());
-
-            $this->loadedData[$id] = $data;
+            $this->loadedData[(int)$post->getId()] = $data;
         }
 
+        // What was typed before a save that failed.
         $persisted = $this->dataPersistor->get('slova_blog_post');
         if (!empty($persisted)) {
-            $post = $this->collection->getNewEmptyItem();
-            $post->setData($persisted);
-            $id = (int)$post->getId();
-            $this->loadedData[$id] = $post->getData();
+            $persisted = $this->withImageValues($persisted);
+            $this->loadedData[(int)($persisted['post_id'] ?? 0)] = $persisted;
             $this->dataPersistor->clear('slova_blog_post');
         }
 
@@ -120,24 +117,27 @@ class DataProvider extends AbstractDataProvider
     }
 
     /**
-     * Size and MIME type of a media file, so the image uploader shows "1080x460, 120 KB"
-     * instead of "NaN undefined" for images saved earlier.
+     * Stored image names → values of the uploader fields.
      *
-     * @param string $relativePath
-     * @return array{size?:int,type?:string}
+     * @param array $data
+     * @return array
      */
-    private function getFileInfo(string $relativePath): array
+    private function withImageValues(array $data): array
     {
-        $media = $this->filesystem->getDirectoryRead(DirectoryList::MEDIA);
-        if (!$media->isFile($relativePath)) {
-            return [];
+        foreach (FormData::IMAGE_FIELDS as $field) {
+            if (!empty($data[$field]) && !is_array($data[$field])) {
+                $data[$field] = $this->imageField->getValue((string)$data[$field]);
+            }
         }
-        $info = $media->stat($relativePath);
-        $absolute = $media->getAbsolutePath($relativePath);
-        $type = function_exists('mime_content_type') ? (string)mime_content_type($absolute) : '';
-        return array_filter(['size' => (int)($info['size'] ?? 0), 'type' => $type]);
+        return $data;
     }
 
+    /**
+     * Product ids → "SKU, SKU".
+     *
+     * @param array $productIds
+     * @return string
+     */
     private function productIdsToSkus(array $productIds): string
     {
         if (!$productIds) {

@@ -5,7 +5,8 @@
  * Layout rules must be known before the first paint: rendered later in the body, the
  * sidebar and dropdown would first paint in the wrong place and then jump (layout shift).
  *
- * Colors follow the Hyvä theme (--color-primary, --color-fg …). To restyle, override the
+ * Colors follow the theme: Hyvä's variables (--color-primary, --color-fg …), or Luma's own
+ * colors where a theme defines none. To restyle, override the
  * --slova-blog-* custom properties on .slova-blog-page in your theme, e.g.
  *   .slova-blog-page { --slova-blog-band-bg: linear-gradient(90deg, #ecfeff, #0e7490, #ecfeff); }
  * Copyright © Slova. Licensed under the MIT License, see LICENSE.
@@ -24,12 +25,13 @@ use Slova\Blog\ViewModel\Style;
 $style = $block->getData('style_view_model');
 $accent = $style->getAccentColor();
 $cover = $style->getCardImageFit() === 'cover';
+ob_start();
 ?>
 <style>
     .slova-blog-page {
-        --slova-blog-accent: var(--color-primary, #1d4ed8);
-        --slova-blog-fg: var(--color-fg, #111827);
-        --slova-blog-muted: var(--color-fg-secondary, #6b7280);
+        --slova-blog-accent: var(--color-primary, <?= /* @noEscape */ $style->getDefaultAccent() ?>);
+        --slova-blog-fg: var(--color-fg, <?= /* @noEscape */ $style->getDefaultText() ?>);
+        --slova-blog-muted: var(--color-fg-secondary, <?= /* @noEscape */ $style->getDefaultMuted() ?>);
         --slova-blog-surface: #fff;
         --slova-blog-line: #e5e7eb;
         --slova-blog-radius: 0.75rem;
@@ -205,4 +207,32 @@ $cover = $style->getCardImageFit() === 'cover';
         }
         .slova-blog-categories__list { margin-top: 0; }
     }
+<?php if (!$style->isHyva()): ?>
+
+    /* Luma: it styles links, buttons and lists by element, so the blog's own come back here. */
+    .slova-blog-page .page-wrapper { overflow-x: clip; }
+    .slova-blog-page a.slova-blog-pill,
+    .slova-blog-page a.slova-blog-pill:hover,
+    .slova-blog-page a.slova-blog-pill:visited {
+        color: var(--slova-blog-accent);
+        text-decoration: none;
+    }
+    .slova-blog-page .slova-blog-categories__toggle,
+    .slova-blog-page .slova-blog-categories__toggle:hover,
+    .slova-blog-page .slova-blog-categories__toggle:focus,
+    .slova-blog-page .slova-blog-categories__toggle:active {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        line-height: 1.3;
+    }
+    .slova-blog-page .slova-blog-categories__item { margin: 0; }
+    .slova-blog-page .slova-blog-categories__item a:hover { text-decoration: none; }
+    .slova-blog-page .column.main { min-height: 0; }
+    @media (max-width: 1279px) {
+        .slova-blog-page .columns > .column.main { width: 100%; }
+    }
+<?php endif; ?>
 </style>
+<?= /* @noEscape */ $style->css((string)ob_get_clean()) ?>

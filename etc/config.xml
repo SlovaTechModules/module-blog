@@ -6,6 +6,8 @@
             <general>
                 <url_prefix>blog</url_prefix>
                 <category_url_prefix>category</category_url_prefix>
+                <author_url_prefix>author</author_url_prefix>
+                <tag_url_prefix>tag</tag_url_prefix>
             </general>
             <list>
                 <posts_per_page>12</posts_per_page>
@@ -13,7 +15,16 @@
             <display>
                 <title_band>1</title_band>
                 <card_image_fit>cover</card_image_fit>
+                <card_size>large</card_size>
+                <author_box>1</author_box>
             </display>
+            <product>
+                <enabled>1</enabled>
+                <posts_count>3</posts_count>
+            </product>
+            <rss>
+                <enabled>1</enabled>
+            </rss>
             <images>
                 <responsive>1</responsive>
             </images>

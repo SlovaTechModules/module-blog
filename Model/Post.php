@@ -4,10 +4,9 @@ declare(strict_types=1);
 namespace Slova\Blog\Model;
 
 use Magento\Framework\DataObject\IdentityInterface;
-use Magento\Framework\Model\AbstractModel;
 use Slova\Blog\Api\Data\PostInterface;
 
-class Post extends AbstractModel implements IdentityInterface
+class Post extends AbstractStoreEntity implements IdentityInterface
 {
     protected $_eventPrefix = 'slova_blog_post';
 
@@ -18,10 +17,15 @@ class Post extends AbstractModel implements IdentityInterface
 
     public function getIdentities(): array
     {
-        return [
+        $tags = [
             PostInterface::CACHE_TAG,
             PostInterface::CACHE_TAG . '_' . $this->getId(),
         ];
+        // Set by a save or delete: also the products taken out of the post.
+        foreach ($this->getData('affected_product_ids') ?? $this->getProductIds() as $productId) {
+            $tags[] = PostInterface::PRODUCT_CACHE_TAG . '_' . (int)$productId;
+        }
+        return $tags;
     }
 
     public function getCategoryIds(): array
@@ -31,6 +35,22 @@ class Post extends AbstractModel implements IdentityInterface
             $this->setData('category_ids', $ids);
         }
         return (array)$this->getData('category_ids');
+    }
+
+    /**
+     * Tags, in the order they were typed. When the names were given ("tag_names": a preview or
+     * a post being saved), one that is not a tag yet has no id.
+     *
+     * @return Tag[]
+     */
+    public function getTags(): array
+    {
+        if (!$this->hasData('tag_models')) {
+            $this->setData('tag_models', $this->hasData('tag_names')
+                ? $this->getResource()->findTags((array)$this->getData('tag_names'))
+                : $this->getResource()->getTags((int)$this->getId()));
+        }
+        return (array)$this->getData('tag_models');
     }
 
     public function getProductIds(): array

@@ -41,7 +41,9 @@ class Categories extends Template implements IdentityInterface
 
     public function isAllActive(): bool
     {
-        return $this->registry->registry('current_blog_category') === null;
+        return $this->registry->registry('current_blog_category') === null
+            && $this->registry->registry('current_blog_author') === null
+            && $this->registry->registry('current_blog_tag') === null;
     }
 
     public function getTotalPostCount(): int
@@ -50,6 +52,7 @@ class Categories extends Template implements IdentityInterface
             $this->totalPostCount = (int)$this->postCollectionFactory->create()
                 ->addActiveFilter()
                 ->addPublishedFilter()
+                ->addStoreFilter($this->getStoreId())
                 ->getSize();
         }
         return $this->totalPostCount;
@@ -58,7 +61,7 @@ class Categories extends Template implements IdentityInterface
     public function getPostCount(Category $category): int
     {
         if ($this->counts === null) {
-            $this->counts = $this->categoryResource->getPostCounts();
+            $this->counts = $this->categoryResource->getPostCounts($this->getStoreId());
         }
         return $this->counts[(int)$category->getId()] ?? 0;
     }
@@ -71,6 +74,7 @@ class Categories extends Template implements IdentityInterface
         if ($this->collection === null) {
             $this->collection = $this->collectionFactory->create()
                 ->addActiveFilter()
+                ->addStoreFilter($this->getStoreId())
                 ->applyDefaultOrder();
         }
         return array_values(iterator_to_array($this->collection->getIterator()));
@@ -94,5 +98,15 @@ class Categories extends Template implements IdentityInterface
             $tags[] = CategoryInterface::CACHE_TAG . '_' . $cat->getId();
         }
         return $tags;
+    }
+
+    /**
+     * Current store view.
+     *
+     * @return int
+     */
+    private function getStoreId(): int
+    {
+        return (int)$this->_storeManager->getStore()->getId();
     }
 }

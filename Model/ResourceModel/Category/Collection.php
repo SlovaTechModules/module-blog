@@ -23,6 +23,18 @@ class Collection extends AbstractCollection
         return $this;
     }
 
+    /**
+     * Only categories shown in a store view.
+     *
+     * @param int $storeId
+     * @return $this
+     */
+    public function addStoreFilter(int $storeId): self
+    {
+        $this->getResource()->addStoreFilter($this->getSelect(), $storeId, 'main_table.category_id');
+        return $this;
+    }
+
     public function applyDefaultOrder(): self
     {
         $this->setOrder('sort_order', 'ASC')->setOrder('name', 'ASC');

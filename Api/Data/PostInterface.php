@@ -26,7 +26,10 @@ interface PostInterface
     public const SIDE_TEXT = 'side_text';
     public const SIDE_IMAGE = 'side_image';
     public const SIDE_IMAGE_ALT = 'side_image_alt';
+    public const AUTHOR_ID = 'author_id';
 
     public const CACHE_TAG = 'slova_blog_post';
+    /** Product pages that list their posts: cleaned with _<product id> when a post of the product changes. */
+    public const PRODUCT_CACHE_TAG = 'slova_blog_product';
     public const ENTITY_TYPE = 'slova_blog_post';
 }

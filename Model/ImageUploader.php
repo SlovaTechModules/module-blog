@@ -73,6 +73,29 @@ class ImageUploader
     }
 
     /**
+     * Value of an image field in a form → stored file name (a new upload is moved out of tmp),
+     * or null when the field is empty.
+     *
+     * @param mixed $value
+     * @return string|null
+     * @throws LocalizedException
+     */
+    public function fromFormValue(mixed $value): ?string
+    {
+        if (is_array($value)) {
+            $item = $value[0] ?? null;
+            $name = is_array($item) ? (string)($item['file'] ?? $item['name'] ?? '') : '';
+            if ($name === '') {
+                return null;
+            }
+            // A path ("folder/x.jpg") was picked from the media gallery: keep it as it is.
+            return str_contains($name, '/') ? ltrim($name, '/') : $this->moveFileFromTmp($name);
+        }
+        $value = trim((string)$value);
+        return $value !== '' ? $value : null;
+    }
+
+    /**
      * Whether two files have the same content.
      *
      * @param string $fileA

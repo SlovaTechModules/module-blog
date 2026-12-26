@@ -9,6 +9,8 @@ declare(strict_types=1);
 namespace Slova\Blog\Model;
 
 use Magento\Framework\Locale\ResolverInterface;
+use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
+use Magento\Store\Model\ScopeInterface;
 
 /**
  * Post dates in the store language ("May 17, 2026", "17 mai 2026") and in ISO 8601.
@@ -19,14 +21,16 @@ class DateFormatter
 {
     /**
      * @param ResolverInterface $localeResolver
+     * @param TimezoneInterface $timezone
      */
     public function __construct(
-        private readonly ResolverInterface $localeResolver
+        private readonly ResolverInterface $localeResolver,
+        private readonly TimezoneInterface $timezone
     ) {
     }
 
     /**
-     * Long date in the store locale, or '' when the date is empty or invalid.
+     * Long date in the store locale and time zone, or '' when the date is empty or invalid.
      *
      * @param string|null $date
      * @return string
@@ -41,7 +45,7 @@ class DateFormatter
             $this->localeResolver->getLocale(),
             \IntlDateFormatter::LONG,
             \IntlDateFormatter::NONE,
-            'UTC'
+            $this->timezone->getConfigTimezone(ScopeInterface::SCOPE_STORE)
         );
         $formatted = $formatter->format($dateTime);
         return is_string($formatted) ? $formatted : $dateTime->format('Y-m-d');

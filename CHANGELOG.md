@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.0 — 2026-12-26
+
+- **Luma.** The blog now works on Luma and themes based on it as well as on Hyvä, from the same package: lists, posts, categories, the Latest Posts widget and previews. Related products use the theme's own product cards, with swatches, Add to Cart, wish list and compare. Hyvä is no longer a Composer requirement. On Hyvä nothing changes in how the blog looks.
+- **Magento 2.4.9 and PHP 8.5** are supported, next to 2.4.8 and PHP 8.3 – 8.4.
+- **Store views.** Posts, categories and authors can be shown in all store views or only in the ones you choose. The same URL key can be used once per store view, so a German and an English post can both live at `/blog/yoga`. Everything that exists stays in all store views. With a single store view the field is not shown.
+- **Old URLs redirect.** When the URL key of a published post, category or author changes, or one of the URL prefixes, the old address answers with a permanent redirect (301) straight to the new one, however often it changes. Until now it stopped working. A new store view gets its blog URLs as soon as it is created.
+- **Authors.** A new **Content → Blog → Authors** page: name, role, photo, bio and profiles elsewhere. A post with an author names them next to the date and in a box under the text (setting *Author Box under Posts*), and links to the author's page with all their posts. The author is also in the post's structured data, the author page has its own `ProfilePage` data, and author pages are in the sitemap. Posts without an author look as before.
+- **Tags.** Type them in the post form, with suggestions from the tags you already use. They appear as small links under the post, each to a page with all its posts; a post without tags looks as before. **Content → Blog → Tags** renames and deletes them, and gives each a meta title and description. A tag page with fewer than three posts is `noindex` and stays out of the sitemap. Address: `/blog/tag/…` (setting *Tag URL Prefix*).
+- **Bidirectional links: posts on the product page.** The products listed in a post were shown under it; now the post is shown on their pages too. Under a product, the newest posts that have it among their related products (settings under *Product Page*: on or off, number of posts, headings). A single post is one wide card with the picture next to the text, two posts take half the width each, so there are no empty columns; the Latest Posts widget does the same. When a product has more posts than the number you set, a button opens the rest in place, as a compact list; on phones the cards sit in one row, swiped sideways. A switch on each post, *Show on the Product Page*, leaves out a post that only mentions the product.
+- **Large or small cards** for the posts on product pages and in the Latest Posts widget (setting *Card Size outside the Blog*). Large, the default, has the picture above the text; small has it next to the text and takes about a third of the height.
+- **A heading for one related product and one for several.** The products under a post appear under "Product mentioned in this post" or "Products mentioned in this post", by how many are shown, instead of "Featured in this post"; both can be changed in the settings. A heading you had set stays, for one product too, until you fill in the new one.
+- **RSS feed** with the 20 newest posts, at `/blog/rss` (setting *Enable RSS Feed*). Blog pages link to it in their head.
+- **Scheduled posts appear on time.** A post with a future publish date now shows up in the lists within five minutes of that date (by cron). Until now a cached list could hide it until the page cache expired.
+- **Prices under a post stay current.** A post page is refreshed in the page cache when one of its products changes, so a new price or stock status shows at once.
+- **Meta title and meta description for categories.**
+- A post's breadcrumbs appear once in its structured data on Hyvä (the theme added a second `BreadcrumbList`).
+- Dates are shown in the store's time zone.
+- A video without an HD thumbnail shows its standard one instead of an empty frame.
+- A URL key that is already taken gives a clear message when you save.
+- The **Active** and **Show Featured Image as Hero** switches of a new post, and **Active** of a new category, now show *Yes*. They showed *No* although the post was saved as active.
+- When a save fails, the post form keeps the related SKUs that were typed.
+- A post whose first category is inactive uses its next active one for the breadcrumbs, title band and previous/next links.
+- The related products table no longer has a foreign key to the catalog, which Adobe Commerce does not allow; a deleted product is removed from its posts by the module.
+- The scripts no longer need Alpine: one small script serves Hyvä and Luma.
+
 ## 1.1.3 — 2026-12-03
 
 - Admin posts grid: the **Published** column shows, sorts and filters by the date the storefront uses, the publish date or, when none was set, the date the post was created. Until now posts without a publish date had an empty cell and the column's sort arrow did nothing for them.

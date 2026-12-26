@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- An author's page: photo, role and bio above the list of their posts. -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="2columns-right"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="slova_blog_post_list"/>
+    <body>
+        <referenceBlock name="head.additional">
+            <block class="Slova\Blog\Block\Author"
+                   name="slova.blog.head.author.css"
+                   template="Slova_Blog::head/author-css.phtml">
+                <arguments>
+                    <argument name="style_view_model" xsi:type="object">Slova\Blog\ViewModel\Style</argument>
+                </arguments>
+            </block>
+            <block class="Slova\Blog\Block\Author"
+                   name="slova.blog.author.structured.data"
+                   template="Slova_Blog::head/author-structured-data.phtml"/>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <block class="Slova\Blog\Block\Author"
+                   name="slova.blog.author.profile"
+                   template="Slova_Blog::author/profile.phtml"
+                   before="slova.blog.post.list">
+                <arguments>
+                    <argument name="image_view_model" xsi:type="object">Slova\Blog\ViewModel\Image</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

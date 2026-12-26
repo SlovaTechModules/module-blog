@@ -1,0 +1,97 @@
+<?php
+/**
+ * Slova_Blog — styles of an author's profile and of the box under a post, in <head>. Rendered
+ * only when there is an author.
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
+declare(strict_types=1);
+
+use Slova\Blog\Block\Author;
+use Slova\Blog\ViewModel\Style;
+
+/** @var Author $block */
+
+/** @var Style $style */
+$style = $block->getData('style_view_model');
+ob_start();
+?>
+<style>
+    .slova-blog-author {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.25rem;
+        color: var(--slova-blog-fg);
+    }
+    .slova-blog-author--page { margin: 0 0 2rem; }
+    .slova-blog-author--box {
+        margin-top: 2.5rem;
+        padding: 1.25rem;
+        border: 1px solid var(--slova-blog-line);
+        border-radius: var(--slova-blog-radius);
+        background: var(--slova-blog-surface);
+    }
+    .slova-blog-author__photo {
+        flex-shrink: 0;
+        width: 80px;
+        height: 80px;
+        overflow: hidden;
+        border-radius: 50%;
+    }
+    .slova-blog-author__photo picture,
+    .slova-blog-author__photo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 0;
+    }
+    .slova-blog-author__text { min-width: 0; }
+    .slova-blog-author__label {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--slova-blog-muted);
+    }
+    .slova-blog-author__name {
+        margin: 0;
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 700;
+    }
+    .slova-blog-author__role {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--slova-blog-muted);
+    }
+    .slova-blog-author__bio {
+        margin-top: 0.5rem;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+    }
+    .slova-blog-author__bio p { margin: 0 0 0.5em; }
+    .slova-blog-author__bio p:last-child { margin-bottom: 0; }
+    .slova-blog-page a.slova-blog-author__link,
+    .slova-blog-page a.slova-blog-author__link:visited {
+        color: var(--slova-blog-fg);
+        text-decoration: none;
+    }
+    .slova-blog-page a.slova-blog-author__link:hover {
+        color: var(--slova-blog-accent);
+        text-decoration: underline;
+    }
+    .slova-blog-author--page .slova-blog-author__role {
+        font-size: 1.0625rem;
+        font-weight: 600;
+    }
+    .slova-blog-author--page .slova-blog-author__bio {
+        max-width: 45rem;
+        font-size: 1rem;
+    }
+    @media (min-width: 768px) {
+        .slova-blog-author--page .slova-blog-author__photo {
+            width: 128px;
+            height: 128px;
+        }
+    }
+</style>
+<?= /* @noEscape */ $style->css((string)ob_get_clean()) ?>

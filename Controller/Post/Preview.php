@@ -14,10 +14,9 @@ use Magento\Framework\Controller\Result\ForwardFactory;
 use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Registry;
 use Magento\Framework\View\Result\PageFactory;
-use Slova\Blog\Model\CategoryFactory;
 use Slova\Blog\Model\PostFactory;
 use Slova\Blog\Model\Preview\Storage;
-use Slova\Blog\Model\ResourceModel\Category as CategoryResource;
+use Slova\Blog\Model\PrimaryCategory;
 
 /**
  * /blog/post/preview/token/…: a post as it was in the admin form when Preview was pressed,
@@ -34,8 +33,7 @@ class Preview implements HttpGetActionInterface
      * @param ForwardFactory $resultForwardFactory
      * @param Storage $storage
      * @param PostFactory $postFactory
-     * @param CategoryFactory $categoryFactory
-     * @param CategoryResource $categoryResource
+     * @param PrimaryCategory $primaryCategory
      * @param Registry $registry
      */
     public function __construct(
@@ -44,8 +42,7 @@ class Preview implements HttpGetActionInterface
         private readonly ForwardFactory $resultForwardFactory,
         private readonly Storage $storage,
         private readonly PostFactory $postFactory,
-        private readonly CategoryFactory $categoryFactory,
-        private readonly CategoryResource $categoryResource,
+        private readonly PrimaryCategory $primaryCategory,
         private readonly Registry $registry
     ) {
     }
@@ -67,13 +64,9 @@ class Preview implements HttpGetActionInterface
         $this->registry->register('current_blog_post', $post);
         $this->registry->register(self::REGISTRY_FLAG, true);
 
-        $categoryIds = (array)$post->getData('category_ids');
-        if ($categoryIds) {
-            $category = $this->categoryFactory->create();
-            $this->categoryResource->load($category, (int)reset($categoryIds));
-            if ($category->getId()) {
-                $this->registry->register('current_blog_category', $category);
-            }
+        $category = $this->primaryCategory->getForPost($post);
+        if ($category) {
+            $this->registry->register('current_blog_category', $category);
         }
 
         $page = $this->resultPageFactory->create();

@@ -17,8 +17,8 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * bin/magento slova:blog:url-rewrites — rebuild every blog URL (after a store view was
- * added, a prefix was changed with config:set, or rewrites were edited by hand).
+ * bin/magento slova:blog:url-rewrites — rebuild every blog URL (after a prefix was
+ * changed with config:set, posts were imported, or rewrites were edited by hand).
  */
 class RegenerateUrlRewrites extends Command
 {
@@ -39,7 +39,7 @@ class RegenerateUrlRewrites extends Command
     protected function configure(): void
     {
         $this->setName('slova:blog:url-rewrites')
-            ->setDescription('Rebuild the URL rewrites of the blog home, posts and categories in every store view');
+            ->setDescription('Rebuild the URL rewrites of the blog home, feed, posts, categories, authors and tags in every store view');
         parent::configure();
     }
 
@@ -56,10 +56,12 @@ class RegenerateUrlRewrites extends Command
 
         $result = $this->urlRewriteGenerator->regenerateAll();
         $output->writeln(sprintf(
-            '<info>Blog URLs rebuilt: home, %d post(s), %d categor%s.</info>',
+            '<info>Blog URLs rebuilt: home, feed, %d post(s), %d categor%s, %d author(s), %d tag(s).</info>',
             $result['posts'],
             $result['categories'],
-            $result['categories'] === 1 ? 'y' : 'ies'
+            $result['categories'] === 1 ? 'y' : 'ies',
+            $result['authors'],
+            $result['tags']
         ));
         return Command::SUCCESS;
     }

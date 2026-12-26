@@ -68,6 +68,24 @@
                 <notice translate="true">Leave empty to generate it from the name.</notice>
             </settings>
         </field>
+        <field name="store_ids" sortOrder="25" formElement="multiselect">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>int</dataType>
+                <label translate="true">Store View</label>
+                <dataScope>store_ids</dataScope>
+                <notice translate="true">Where the category is shown.</notice>
+            </settings>
+            <formElements>
+                <multiselect>
+                    <settings>
+                        <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                    </settings>
+                </multiselect>
+            </formElements>
+        </field>
         <field name="is_active" sortOrder="30" formElement="checkbox">
             <settings>
                 <dataType>boolean</dataType>
@@ -92,6 +110,30 @@
                 <label translate="true">Sort Order</label>
                 <dataScope>sort_order</dataScope>
                 <notice translate="true">Categories are listed in this order, lowest first.</notice>
+            </settings>
+        </field>
+    </fieldset>
+
+    <fieldset name="seo">
+        <settings>
+            <label translate="true">SEO</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+        <field name="meta_title" sortOrder="10" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Meta Title</label>
+                <dataScope>meta_title</dataScope>
+                <notice translate="true">Leave empty to use the category name.</notice>
+            </settings>
+        </field>
+        <field name="meta_description" sortOrder="20" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Meta Description</label>
+                <dataScope>meta_description</dataScope>
+                <notice translate="true">The text search engines may show for this category page.</notice>
             </settings>
         </field>
     </fieldset>

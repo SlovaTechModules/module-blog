@@ -12,7 +12,7 @@ use Magento\Framework\App\CacheInterface;
 use Magento\Framework\Math\Random;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\Url as FrontendUrl;
-use Magento\Store\Model\StoreManagerInterface;
+use Slova\Blog\Model\Url as BlogUrl;
 
 /**
  * Keeps the post data of a preview for an hour under a random token, and builds the
@@ -29,14 +29,14 @@ class Storage
      * @param Json $json
      * @param Random $random
      * @param FrontendUrl $frontendUrl
-     * @param StoreManagerInterface $storeManager
+     * @param BlogUrl $blogUrl
      */
     public function __construct(
         private readonly CacheInterface $cache,
         private readonly Json $json,
         private readonly Random $random,
         private readonly FrontendUrl $frontendUrl,
-        private readonly StoreManagerInterface $storeManager
+        private readonly BlogUrl $blogUrl
     ) {
     }
 
@@ -73,17 +73,19 @@ class Storage
     }
 
     /**
-     * Storefront URL of the preview, in the default store view.
+     * Storefront URL of the preview, in a store view that shows the post.
      *
      * @param string $token
+     * @param int[] $storeIds store views of the post; 0 = all
      * @return string
      */
-    public function getUrl(string $token): string
+    public function getUrl(string $token, array $storeIds = []): string
     {
-        $storeId = (int)$this->storeManager->getDefaultStoreView()?->getId();
-        return $this->frontendUrl->setScope($storeId)->getUrl(
+        $storeId = $this->blogUrl->getStoreIdForAdmin($storeIds);
+        $url = $this->frontendUrl->setScope($storeId)->getUrl(
             'blog/post/preview',
             ['token' => $token, '_nosid' => true]
         );
+        return $this->blogUrl->addStoreParam($url, $storeId);
     }
 }

@@ -6,6 +6,15 @@
  */
 
 declare(strict_types=1);
+
+use Magento\Framework\View\Element\Template;
+use Slova\Blog\ViewModel\Style;
+
+/** @var Template $block */
+
+/** @var Style $style */
+$style = $block->getData('style_view_model');
+ob_start();
 ?>
 <style>
     .slova-blog-heading {
@@ -162,4 +171,15 @@ declare(strict_types=1);
     @media (min-width: 1280px) {
         .slova-blog-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+<?php if (!$style->isHyva()): ?>
+
+    /* Luma: link colors, and its pager in the middle. */
+    .slova-blog-card__title a:hover,
+    .slova-blog-card__title a:visited:hover {
+        color: var(--slova-blog-accent);
+        text-decoration: none;
+    }
+    .slova-blog-pager .pages { float: none; }
+<?php endif; ?>
 </style>
+<?= /* @noEscape */ $style->css((string)ob_get_clean()) ?>

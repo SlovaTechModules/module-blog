@@ -20,6 +20,7 @@ use Slova\Blog\Model\Post\FormData;
 use Slova\Blog\Model\PostFactory;
 use Slova\Blog\Model\Preview\Storage;
 use Slova\Blog\Model\ResourceModel\Post as PostResource;
+use Slova\Blog\Model\ResourceModel\StoreLink;
 
 /**
  * Preview button (AJAX): takes what is in the form right now and returns a storefront
@@ -86,7 +87,7 @@ class Preview extends Post implements HttpPostActionInterface
         $token = $this->storage->save($data);
 
         return $result->setData([
-            'url' => $this->storage->getUrl($token),
+            'url' => $this->storage->getUrl($token, StoreLink::normalize($data['store_ids'] ?? [])),
             'post_id' => $postId ?: null,
             'saved' => $saved,
             'images' => $this->getImageValues($data),

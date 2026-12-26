@@ -1,0 +1,44 @@
+<?php
+/**
+ * Slova_Blog — "About the author" box under a post.
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Slova\Blog\Block\Author;
+use Slova\Blog\ViewModel\Image;
+
+/** @var Author $block */
+/** @var Escaper $escaper */
+
+if (!$block->isBoxEnabled() || !$block->hasDetails()) {
+    return;
+}
+/** @var Image $imageVm */
+$imageVm = $block->getData('image_view_model');
+$author = $block->getAuthor();
+$photo = $block->getPhotoPath();
+$role = trim((string)$author->getJobTitle());
+$bio = $block->getBioHtml();
+?>
+<aside class="slova-blog-author slova-blog-author--box" aria-label="<?= $escaper->escapeHtmlAttr(__('About the author')) ?>">
+    <?php if ($photo !== ''): ?>
+        <div class="slova-blog-author__photo">
+            <?= /* @noEscape */ $imageVm->picture($photo, 80, alt: (string)$author->getName()) ?>
+        </div>
+    <?php endif; ?>
+    <div class="slova-blog-author__text">
+        <p class="slova-blog-author__label"><?= $escaper->escapeHtml(__('About the author')) ?></p>
+        <p class="slova-blog-author__name">
+            <a class="slova-blog-author__link" href="<?= $escaper->escapeUrl($block->getAuthorUrl()) ?>"><?= $escaper->escapeHtml($author->getName()) ?></a>
+        </p>
+        <?php if ($role !== ''): ?>
+            <p class="slova-blog-author__role"><?= $escaper->escapeHtml($role) ?></p>
+        <?php endif; ?>
+        <?php if ($bio !== ''): ?>
+            <div class="slova-blog-author__bio"><?= /* @noEscape */ $bio ?></div>
+        <?php endif; ?>
+    </div>
+</aside>

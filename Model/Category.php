@@ -4,10 +4,9 @@ declare(strict_types=1);
 namespace Slova\Blog\Model;
 
 use Magento\Framework\DataObject\IdentityInterface;
-use Magento\Framework\Model\AbstractModel;
 use Slova\Blog\Api\Data\CategoryInterface;
 
-class Category extends AbstractModel implements IdentityInterface
+class Category extends AbstractStoreEntity implements IdentityInterface
 {
     protected $_eventPrefix = 'slova_blog_category';
 

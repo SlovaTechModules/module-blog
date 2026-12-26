@@ -18,9 +18,11 @@ use Slova\Blog\Model\Config;
 use Slova\Blog\Model\DateFormatter;
 use Slova\Blog\Model\Post;
 use Slova\Blog\Model\ResourceModel\Category as CategoryResource;
+use Slova\Blog\Model\ResourceModel\Post\Collection;
 use Slova\Blog\Model\ResourceModel\Post\CollectionFactory;
 use Slova\Blog\Model\Url as BlogUrl;
 use Slova\Blog\ViewModel\Image;
+use Slova\Blog\ViewModel\Style;
 
 /**
  * Widget "Slova Blog: Latest Posts" (etc/widget.xml): the newest published posts, all or
@@ -46,6 +48,7 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
      * @param Config $config
      * @param DateFormatter $dateFormatter
      * @param Image $image
+     * @param Style $style
      * @param array $data
      */
     public function __construct(
@@ -57,6 +60,7 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
         private readonly Config $config,
         private readonly DateFormatter $dateFormatter,
         private readonly Image $image,
+        private readonly Style $style,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -70,18 +74,32 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
     public function getPosts(): array
     {
         if ($this->posts === null) {
-            $collection = $this->collectionFactory->create()
-                ->addActiveFilter()
-                ->addPublishedFilter()
-                ->applyDefaultOrder();
-            $categoryId = $this->getCategoryId();
-            if ($categoryId) {
-                $collection->addCategoryFilter($categoryId);
-            }
+            $collection = $this->createCollection();
             $collection->setPageSize($this->getPostsCount())->setCurPage(1);
             $this->posts = array_values($collection->getItems());
         }
         return $this->posts;
+    }
+
+    /**
+     * Posts that did not fit, for a list that opens under the cards. None here: the widget links
+     * to the blog instead.
+     *
+     * @return Post[]
+     */
+    public function getMorePosts(): array
+    {
+        return [];
+    }
+
+    /**
+     * Whether phones show the cards in one row, swiped sideways, instead of one under the other.
+     *
+     * @return bool
+     */
+    public function isSwipedOnPhones(): bool
+    {
+        return false;
     }
 
     /**
@@ -129,7 +147,9 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
         if ($categoryId) {
             $category = $this->categoryFactory->create();
             $this->categoryResource->load($category, $categoryId);
-            if ($category->getId() && (int)$category->getIsActive() === 1) {
+            if ($category->getId() && (int)$category->getIsActive() === 1
+                && $category->isVisibleInStore((int)$this->_storeManager->getStore()->getId())
+            ) {
                 return $this->blogUrl->getCategoryUrl((string)$category->getUrlKey());
             }
         }
@@ -161,10 +181,26 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
         }
         return $this->image->picture(
             $path,
-            480,
+            $this->isSmallCards() ? 240 : 480,
             alt: (string)($post->getFeaturedImageAlt() ?: $post->getTitle()),
             imgClass: 'slova-blog-widget__img'
         );
+    }
+
+    /**
+     * Small image of a post in the list under the cards.
+     *
+     * @param Post $post
+     * @return string
+     */
+    public function getSmallImageHtml(Post $post): string
+    {
+        $path = PostList::resolveImagePath((string)$post->getFeaturedImage());
+        if ($path === '') {
+            return '<span class="slova-blog-widget__placeholder"></span>';
+        }
+        // No alternative text: the title is right next to it, in the same link.
+        return $this->image->picture($path, 96, imgClass: 'slova-blog-widget__img');
     }
 
     /**
@@ -210,6 +246,26 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
     }
 
     /**
+     * Whether the cards are small, with the picture next to the text (setting).
+     *
+     * @return bool
+     */
+    public function isSmallCards(): bool
+    {
+        return $this->config->isSmallCards();
+    }
+
+    /**
+     * What the widget's styles need (Hyvä or Luma).
+     *
+     * @return Style
+     */
+    public function getStyle(): Style
+    {
+        return $this->style;
+    }
+
+    /**
      * @inheritDoc
      */
     public function getIdentities(): array
@@ -219,6 +275,36 @@ class LatestPosts extends Template implements BlockInterface, IdentityInterface
             $tags[] = PostInterface::CACHE_TAG . '_' . $post->getId();
         }
         return $tags;
+    }
+
+    /**
+     * Every post to choose from, the newest first.
+     *
+     * @return Collection
+     */
+    protected function createCollection(): Collection
+    {
+        $collection = $this->collectionFactory->create()
+            ->addActiveFilter()
+            ->addPublishedFilter()
+            ->addStoreFilter((int)$this->_storeManager->getStore()->getId())
+            ->applyDefaultOrder();
+        $this->filterPosts($collection);
+        return $collection;
+    }
+
+    /**
+     * Which posts to choose from: the widget's category, when one is set.
+     *
+     * @param Collection $collection
+     * @return void
+     */
+    protected function filterPosts(Collection $collection): void
+    {
+        $categoryId = $this->getCategoryId();
+        if ($categoryId) {
+            $collection->addCategoryFilter($categoryId);
+        }
     }
 
     /**

@@ -18,7 +18,12 @@ use Slova\Blog\Model\UrlRewriteGenerator;
  */
 class RegenerateUrlRewrites implements ObserverInterface
 {
-    private const URL_PATHS = [Config::XML_URL_PREFIX, Config::XML_CATEGORY_URL_PREFIX];
+    private const URL_PATHS = [
+        Config::XML_URL_PREFIX,
+        Config::XML_CATEGORY_URL_PREFIX,
+        Config::XML_AUTHOR_URL_PREFIX,
+        Config::XML_TAG_URL_PREFIX,
+    ];
 
     /**
      * @param UrlRewriteGenerator $urlRewriteGenerator

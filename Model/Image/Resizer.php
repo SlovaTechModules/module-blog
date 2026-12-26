@@ -300,9 +300,6 @@ class Resizer
             default => false,
         };
 
-        imagedestroy($src);
-        imagedestroy($dst);
-
         // phpcs:ignore Generic.PHP.NoSilencedErrors
         if (!$ok || !@rename($tmpAbs, $dstAbs)) {
             @unlink($tmpAbs); // phpcs:ignore Generic.PHP.NoSilencedErrors
@@ -324,9 +321,7 @@ class Resizer
         $bg = imagecreatetruecolor($w, $h);
         imagefilledrectangle($bg, 0, 0, $w, $h, imagecolorallocate($bg, 255, 255, 255));
         imagecopy($bg, $img, 0, 0, 0, 0, $w, $h);
-        $ok = imagejpeg($bg, $path, self::QUALITY_JPEG);
-        imagedestroy($bg);
-        return $ok;
+        return imagejpeg($bg, $path, self::QUALITY_JPEG);
     }
 
     /**

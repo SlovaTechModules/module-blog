@@ -42,6 +42,62 @@ class Collection extends AbstractCollection
         return $this;
     }
 
+    /**
+     * Only posts shown in a store view.
+     *
+     * @param int $storeId
+     * @return $this
+     */
+    public function addStoreFilter(int $storeId): self
+    {
+        $this->getResource()->addStoreFilter($this->getSelect(), $storeId, 'main_table.post_id');
+        return $this;
+    }
+
+    /**
+     * Only posts of an author.
+     *
+     * @param int $authorId
+     * @return $this
+     */
+    public function addAuthorFilter(int $authorId): self
+    {
+        $this->addFieldToFilter('main_table.author_id', $authorId);
+        return $this;
+    }
+
+    /**
+     * Only posts with a tag.
+     *
+     * @param int $tagId
+     * @return $this
+     */
+    public function addTagFilter(int $tagId): self
+    {
+        $this->getSelect()->join(
+            ['tag_link' => $this->getTable('slova_blog_post_tag')],
+            'tag_link.post_id = main_table.post_id',
+            []
+        )->where('tag_link.tag_id = ?', $tagId);
+        return $this;
+    }
+
+    /**
+     * Only posts that list a product.
+     *
+     * @param int $productId
+     * @return $this
+     */
+    public function addProductFilter(int $productId): self
+    {
+        $this->getSelect()->join(
+            ['product_link' => $this->getTable('slova_blog_post_product')],
+            'product_link.post_id = main_table.post_id',
+            []
+        )->where('product_link.product_id = ?', $productId);
+        return $this;
+    }
+
     public function applyDefaultOrder(): self
     {
         $this->getSelect()->order('COALESCE(main_table.published_at, main_table.created_at) DESC');

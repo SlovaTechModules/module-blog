@@ -1,0 +1,101 @@
+<?php
+/**
+ * Slova_Blog — the products of a post on Luma: the theme's own product cards (same markup and
+ * classes as Magento's category pages, so a theme's product styles apply) in a grid.
+ * On Hyvä: post/related-hyva.phtml.
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
+declare(strict_types=1);
+
+use Magento\Catalog\Block\Product\ReviewRendererInterface;
+use Magento\Framework\App\ActionInterface;
+use Magento\Framework\Escaper;
+use Slova\Blog\Block\RelatedProducts;
+
+/** @var RelatedProducts $block */
+/** @var Escaper $escaper */
+
+$products = $block->getProducts();
+if (!$products) {
+    return;
+}
+$heading = $block->getHeading();
+$wishlist = $block->isWishlistAllowed();
+$compare = (string)$block->getAddToCompareUrl() !== '';
+?>
+<section class="slova-blog-related" aria-label="<?= $escaper->escapeHtmlAttr($heading) ?>">
+    <h2 class="slova-blog-related__title"><?= $escaper->escapeHtml($heading) ?></h2>
+    <div class="products-grid grid">
+        <ol class="products list items product-items slova-blog-related__grid">
+            <?php foreach ($products as $product): ?>
+                <?php $url = (string)$block->getProductUrl($product); ?>
+                <li class="item product product-item">
+                    <div class="product-item-info" data-container="product-grid">
+                        <a href="<?= $escaper->escapeUrl($url) ?>" class="product photo product-item-photo" tabindex="-1">
+                            <?= /* @noEscape */ $block->getImage($product, 'category_page_grid')->toHtml() ?>
+                        </a>
+                        <div class="product details product-item-details">
+                            <strong class="product name product-item-name">
+                                <a class="product-item-link" href="<?= $escaper->escapeUrl($url) ?>"><?= $escaper->escapeHtml($product->getName()) ?></a>
+                            </strong>
+                            <?= /* @noEscape */ $block->getReviewsSummaryHtml($product, ReviewRendererInterface::SHORT_VIEW) ?>
+                            <?= /* @noEscape */ $block->getProductPrice($product) ?>
+                            <?= /* @noEscape */ $block->getProductDetailsHtml($product) ?>
+                            <div class="product-item-inner">
+                                <div class="product actions product-item-actions">
+                                    <div class="actions-primary">
+                                        <?php if ($product->isSaleable()): ?>
+                                            <?php $postParams = $block->getAddToCartPostParams($product); ?>
+                                            <form data-role="tocart-form"
+                                                  data-product-sku="<?= $escaper->escapeHtmlAttr($product->getSku()) ?>"
+                                                  action="<?= $escaper->escapeUrl($postParams['action']) ?>"
+                                                  data-mage-init='{"catalogAddToCart": {}}'
+                                                  method="post">
+                                                <input type="hidden" name="product" value="<?= (int)$postParams['data']['product'] ?>">
+                                                <input type="hidden"
+                                                       name="<?= /* @noEscape */ ActionInterface::PARAM_NAME_URL_ENCODED ?>"
+                                                       value="<?= $escaper->escapeHtmlAttr($postParams['data'][ActionInterface::PARAM_NAME_URL_ENCODED]) ?>">
+                                                <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                                                <button type="submit"
+                                                        title="<?= $escaper->escapeHtmlAttr(__('Add to Cart')) ?>"
+                                                        class="action tocart primary">
+                                                    <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                                                </button>
+                                            </form>
+                                        <?php elseif ($product->isAvailable()): ?>
+                                            <div class="stock available"><span><?= $escaper->escapeHtml(__('In stock')) ?></span></div>
+                                        <?php else: ?>
+                                            <div class="stock unavailable"><span><?= $escaper->escapeHtml(__('Out of stock')) ?></span></div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if ($wishlist || $compare): ?>
+                                        <div data-role="add-to-links" class="actions-secondary">
+                                            <?php if ($wishlist): ?>
+                                                <a href="#"
+                                                   class="action towishlist"
+                                                   title="<?= $escaper->escapeHtmlAttr(__('Add to Wish List')) ?>"
+                                                   aria-label="<?= $escaper->escapeHtmlAttr(__('Add to Wish List')) ?>"
+                                                   data-post="<?= $escaper->escapeHtmlAttr($block->getAddToWishlistParams($product)) ?>"
+                                                   data-action="add-to-wishlist"
+                                                   role="button"><span><?= $escaper->escapeHtml(__('Add to Wish List')) ?></span></a>
+                                            <?php endif; ?>
+                                            <?php if ($compare): ?>
+                                                <a href="#"
+                                                   class="action tocompare"
+                                                   title="<?= $escaper->escapeHtmlAttr(__('Add to Compare')) ?>"
+                                                   aria-label="<?= $escaper->escapeHtmlAttr(__('Add to Compare')) ?>"
+                                                   data-post="<?= $escaper->escapeHtmlAttr($block->getComparePostData($product)) ?>"
+                                                   role="button"><span><?= $escaper->escapeHtml(__('Add to Compare')) ?></span></a>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    </div>
+</section>

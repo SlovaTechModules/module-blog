@@ -1,0 +1,169 @@
+{
+    "slova_blog_post": {
+        "column": {
+            "post_id": true,
+            "title": true,
+            "url_key": true,
+            "short_content": true,
+            "content": true,
+            "featured_image": true,
+            "featured_image_alt": true,
+            "thumbnail_mobile": true,
+            "thumbnail_mobile_alt": true,
+            "is_active": true,
+            "published_at": true,
+            "created_at": true,
+            "updated_at": true,
+            "meta_title": true,
+            "meta_description": true,
+            "meta_robots": true,
+            "og_image": true,
+            "show_featured_image": true,
+            "side_text": true,
+            "side_image": true,
+            "side_image_alt": true,
+            "author_id": true,
+            "show_on_product": true
+        },
+        "index": {
+            "SLOVA_BLOG_POST_IS_ACTIVE_PUBLISHED_AT": true,
+            "SLOVA_BLOG_POST_AUTHOR_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_POST_URL_KEY": true,
+            "SLOVA_BLOG_POST_AUTHOR_ID_SLOVA_BLOG_AUTHOR_AUTHOR_ID": true
+        }
+    },
+    "slova_blog_category": {
+        "column": {
+            "category_id": true,
+            "name": true,
+            "url_key": true,
+            "is_active": true,
+            "sort_order": true,
+            "meta_title": true,
+            "meta_description": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_CATEGORY_URL_KEY": true
+        }
+    },
+    "slova_blog_post_category": {
+        "column": {
+            "post_id": true,
+            "category_id": true
+        },
+        "index": {
+            "SLOVA_BLOG_POST_CATEGORY_CATEGORY_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_POST_CATEGORY_POST_ID_SLOVA_BLOG_POST_POST_ID": true,
+            "SLOVA_BLOG_POST_CTGR_CTGR_ID_SLOVA_BLOG_CTGR_CTGR_ID": true
+        }
+    },
+    "slova_blog_post_product": {
+        "column": {
+            "post_id": true,
+            "product_id": true,
+            "position": true
+        },
+        "index": {
+            "SLOVA_BLOG_POST_PRODUCT_PRODUCT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_POST_PRODUCT_POST_ID_SLOVA_BLOG_POST_POST_ID": true,
+            "SLOVA_BLOG_POST_PRD_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true
+        }
+    },
+    "slova_blog_author": {
+        "column": {
+            "author_id": true,
+            "name": true,
+            "url_key": true,
+            "is_active": true,
+            "job_title": true,
+            "photo": true,
+            "bio": true,
+            "links": true,
+            "meta_title": true,
+            "meta_description": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "slova_blog_post_store": {
+        "column": {
+            "post_id": true,
+            "store_id": true
+        },
+        "index": {
+            "SLOVA_BLOG_POST_STORE_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_POST_STORE_POST_ID_SLOVA_BLOG_POST_POST_ID": true,
+            "SLOVA_BLOG_POST_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "slova_blog_category_store": {
+        "column": {
+            "category_id": true,
+            "store_id": true
+        },
+        "index": {
+            "SLOVA_BLOG_CATEGORY_STORE_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_CTGR_STORE_CTGR_ID_SLOVA_BLOG_CTGR_CTGR_ID": true,
+            "SLOVA_BLOG_CATEGORY_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "slova_blog_author_store": {
+        "column": {
+            "author_id": true,
+            "store_id": true
+        },
+        "index": {
+            "SLOVA_BLOG_AUTHOR_STORE_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_AUTHOR_STORE_AUTHOR_ID_SLOVA_BLOG_AUTHOR_AUTHOR_ID": true,
+            "SLOVA_BLOG_AUTHOR_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "slova_blog_tag": {
+        "column": {
+            "tag_id": true,
+            "name": true,
+            "url_key": true,
+            "meta_title": true,
+            "meta_description": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_TAG_URL_KEY": true
+        }
+    },
+    "slova_blog_post_tag": {
+        "column": {
+            "post_id": true,
+            "tag_id": true,
+            "position": true
+        },
+        "index": {
+            "SLOVA_BLOG_POST_TAG_TAG_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_BLOG_POST_TAG_POST_ID_SLOVA_BLOG_POST_POST_ID": true,
+            "SLOVA_BLOG_POST_TAG_TAG_ID_SLOVA_BLOG_TAG_TAG_ID": true
+        }
+    }
+}

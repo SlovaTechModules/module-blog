@@ -40,6 +40,7 @@ class CategoryItemProvider implements ItemProviderInterface
     {
         $collection = $this->collectionFactory->create()
             ->addActiveFilter()
+            ->addStoreFilter((int)$storeId)
             ->applyDefaultOrder();
 
         $items = [];

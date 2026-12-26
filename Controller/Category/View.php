@@ -15,6 +15,7 @@ use Magento\Framework\Controller\Result\RedirectFactory;
 use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Registry;
 use Magento\Framework\View\Result\PageFactory;
+use Magento\Store\Model\StoreManagerInterface;
 use Slova\Blog\Model\CategoryFactory;
 use Slova\Blog\Model\ResourceModel\Category as CategoryResource;
 use Slova\Blog\Model\Url as BlogUrl;
@@ -33,6 +34,7 @@ class View implements HttpGetActionInterface
      * @param CategoryResource $categoryResource
      * @param Registry $registry
      * @param BlogUrl $blogUrl
+     * @param StoreManagerInterface $storeManager
      */
     public function __construct(
         private readonly RequestInterface $request,
@@ -42,12 +44,13 @@ class View implements HttpGetActionInterface
         private readonly CategoryFactory $categoryFactory,
         private readonly CategoryResource $categoryResource,
         private readonly Registry $registry,
-        private readonly BlogUrl $blogUrl
+        private readonly BlogUrl $blogUrl,
+        private readonly StoreManagerInterface $storeManager
     ) {
     }
 
     /**
-     * Render the category, 404 if it is missing or disabled.
+     * Render the category, 404 if it is missing, disabled or not in this store view.
      *
      * @return ResultInterface
      */
@@ -58,7 +61,9 @@ class View implements HttpGetActionInterface
         if ($id) {
             $this->categoryResource->load($category, $id);
         }
-        if (!$category->getId() || (int)$category->getIsActive() !== 1) {
+        if (!$category->getId() || (int)$category->getIsActive() !== 1
+            || !$category->isVisibleInStore((int)$this->storeManager->getStore()->getId())
+        ) {
             return $this->resultForwardFactory->create()->forward('noroute');
         }
 

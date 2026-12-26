@@ -1,0 +1,41 @@
+<?php
+/**
+ * Slova_Blog — photo, role and bio on top of an author page. The name is the page heading
+ * (the title band, or the heading of the list when the band is switched off).
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Slova\Blog\Block\Author;
+use Slova\Blog\ViewModel\Image;
+
+/** @var Author $block */
+/** @var Escaper $escaper */
+
+if (!$block->hasDetails()) {
+    return;
+}
+/** @var Image $imageVm */
+$imageVm = $block->getData('image_view_model');
+$author = $block->getAuthor();
+$photo = $block->getPhotoPath();
+$role = trim((string)$author->getJobTitle());
+$bio = $block->getBioHtml();
+?>
+<section class="slova-blog-author slova-blog-author--page" aria-label="<?= $escaper->escapeHtmlAttr($author->getName()) ?>">
+    <?php if ($photo !== ''): ?>
+        <div class="slova-blog-author__photo">
+            <?= /* @noEscape */ $imageVm->picture($photo, 128, alt: (string)$author->getName(), loading: 'eager') ?>
+        </div>
+    <?php endif; ?>
+    <div class="slova-blog-author__text">
+        <?php if ($role !== ''): ?>
+            <p class="slova-blog-author__role"><?= $escaper->escapeHtml($role) ?></p>
+        <?php endif; ?>
+        <?php if ($bio !== ''): ?>
+            <div class="slova-blog-author__bio"><?= /* @noEscape */ $bio ?></div>
+        <?php endif; ?>
+    </div>
+</section>

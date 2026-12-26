@@ -19,15 +19,11 @@ if (!$categories) {
 }
 ?>
 <nav class="slova-blog-categories"
-     x-data="slovaBlogCategories"
-     :class="stateClass"
-     @click.outside="close"
-     @keydown.escape="close"
+     data-slova-blog-categories
      aria-label="<?= $escaper->escapeHtmlAttr(__('Post categories')) ?>">
     <button type="button"
             class="slova-blog-categories__toggle"
-            @click="toggle"
-            :aria-expanded="expanded"
+            data-slova-blog-categories-toggle
             aria-expanded="false">
         <span class="slova-blog-categories__title"><?= $escaper->escapeHtml(__('Post categories')) ?></span>
         <svg class="slova-blog-categories__chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

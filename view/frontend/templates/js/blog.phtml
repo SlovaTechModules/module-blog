@@ -1,9 +1,11 @@
 <?php
 /**
- * Slova_Blog — scripts of the blog pages. Compatible with Hyvä's Alpine CSP build:
- * the component is registered with Alpine.data and the inline script with HyvaCsp.
+ * Slova_Blog — scripts of the blog pages. Plain JavaScript, the same on Hyvä and Luma: no
+ * Alpine, jQuery or RequireJS. Rendered by Magento's secure renderer, so it runs under a
+ * strict Content Security Policy.
  *
- * - slovaBlogCategories: the categories dropdown below 1280px.
+ * - The categories dropdown below 1280px.
+ * - Video thumbnails: a smaller one when the video has none in HD.
  * - Infinite scroll on phones (below 768px): the next list pages are fetched and their
  *   cards appended; on Back the loaded cards and scroll position come back, a reload
  *   starts from the top.
@@ -12,31 +14,52 @@
 
 declare(strict_types=1);
 
-use Hyva\Theme\Model\ViewModelRegistry;
-use Hyva\Theme\ViewModel\HyvaCsp;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Slova\Blog\Block\PostList;
 
 /** @var Template $block */
-/** @var ViewModelRegistry $viewModels */
-
-/** @var HyvaCsp $hyvaCsp */
-$hyvaCsp = $viewModels->require(HyvaCsp::class);
+/** @var SecureHtmlRenderer $secureRenderer */
+ob_start();
 ?>
-<script>
 (() => {
     'use strict';
 
-    function slovaBlogCategories() {
-        return {
-            open: false,
-            toggle() { this.open = !this.open; },
-            close() { this.open = false; },
-            stateClass() { return this.open ? 'is-open' : ''; },
-            expanded() { return this.open ? 'true' : 'false'; }
+    document.querySelectorAll('[data-slova-blog-categories]').forEach((nav) => {
+        const toggle = nav.querySelector('[data-slova-blog-categories-toggle]');
+        if (!toggle) {
+            return;
+        }
+        const setOpen = (open) => {
+            nav.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         };
-    }
-    window.addEventListener('alpine:init', () => Alpine.data('slovaBlogCategories', slovaBlogCategories), { once: true });
+        toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+        document.addEventListener('click', (event) => {
+            if (!nav.contains(event.target)) {
+                setOpen(false);
+            }
+        });
+        nav.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                setOpen(false);
+            }
+        });
+    });
+
+    // [youtube:ID]: a video without an HD thumbnail gets YouTube's 120 px placeholder; use the
+    // smaller thumbnail every video has.
+    document.querySelectorAll('.slova-blog-yt img').forEach((img) => {
+        const fallback = () => {
+            if (img.naturalWidth > 0 && img.naturalWidth <= 120 && img.src.includes('maxresdefault')) {
+                img.src = img.src.replace('maxresdefault', 'hqdefault');
+            }
+        };
+        if (img.complete) {
+            fallback();
+        }
+        img.addEventListener('load', fallback);
+    });
 
     const section = document.getElementById('slova-blog-list');
     const grid = document.getElementById('slova-blog-grid');
@@ -57,6 +80,7 @@ $hyvaCsp = $viewModels->require(HyvaCsp::class);
     let loading = false;
     let observer = null;
 
+    // A Hyvä theme may use Alpine in its own copy of the card template.
     const initAlpine = () => {
         if (window.Alpine && typeof window.Alpine.initTree === 'function') {
             window.Alpine.initTree(grid);
@@ -156,5 +180,4 @@ $hyvaCsp = $viewModels->require(HyvaCsp::class);
     });
     window.addEventListener('pagehide', saveState);
 })();
-</script>
-<?php $hyvaCsp->registerInlineScript() ?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], (string)ob_get_clean(), false) ?>

@@ -11,7 +11,6 @@ namespace Slova\Blog\Block\Adminhtml\Post\Edit;
 use Magento\Backend\Block\Widget\Context;
 use Magento\Framework\Registry;
 use Magento\Framework\View\Element\UiComponent\Control\ButtonProviderInterface;
-use Magento\Store\Model\StoreManagerInterface;
 use Slova\Blog\Model\Url as BlogUrl;
 
 /**
@@ -24,13 +23,11 @@ class ViewButton extends GenericButton implements ButtonProviderInterface
      * @param Context $context
      * @param Registry $registry
      * @param BlogUrl $blogUrl
-     * @param StoreManagerInterface $storeManager
      */
     public function __construct(
         Context $context,
         Registry $registry,
-        private readonly BlogUrl $blogUrl,
-        private readonly StoreManagerInterface $storeManager
+        private readonly BlogUrl $blogUrl
     ) {
         parent::__construct($context, $registry);
     }
@@ -49,8 +46,11 @@ class ViewButton extends GenericButton implements ButtonProviderInterface
             return [];
         }
 
-        $storeId = (int)$this->storeManager->getDefaultStoreView()?->getId();
-        $url = $this->blogUrl->getPostUrl((string)$post->getUrlKey(), $storeId ?: null);
+        $storeId = $this->blogUrl->getStoreIdForAdmin($post->getStoreIds());
+        $url = $this->blogUrl->addStoreParam(
+            $this->blogUrl->getPostUrl((string)$post->getUrlKey(), $storeId ?: null),
+            $storeId
+        );
         return [
             'label' => __('View Post'),
             'class' => 'view',

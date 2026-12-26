@@ -1,65 +1,35 @@
 <?php
+/**
+ * Slova_Blog
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
 declare(strict_types=1);
 
 namespace Slova\Blog\Model\ResourceModel;
 
-use Magento\Framework\Model\AbstractModel;
-use Magento\Framework\Model\ResourceModel\Db\AbstractDb;
-use Magento\Framework\Model\ResourceModel\Db\Context;
-use Slova\Blog\Model\UrlRewriteGenerator;
+use Magento\Framework\Phrase;
 
-class Category extends AbstractDb
+/**
+ * Blog categories in the database.
+ */
+class Category extends AbstractStoreEntity
 {
-    public function __construct(
-        Context $context,
-        private readonly UrlRewriteGenerator $urlRewriteGenerator,
-        ?string $connectionName = null
-    ) {
-        parent::__construct($context, $connectionName);
-    }
-
+    /**
+     * @inheritDoc
+     */
     protected function _construct(): void
     {
         $this->_init('slova_blog_category', 'category_id');
     }
 
-    protected function _afterSave(AbstractModel $object)
-    {
-        $result = parent::_afterSave($object);
-        if ($object->getUrlKey()) {
-            $this->urlRewriteGenerator->generateForCategory(
-                (int)$object->getId(),
-                (string)$object->getUrlKey()
-            );
-        }
-        return $result;
-    }
-
-    protected function _afterDelete(AbstractModel $object)
-    {
-        $this->urlRewriteGenerator->deleteForCategory((int)$object->getId());
-        return parent::_afterDelete($object);
-    }
-
-    public function getPostCount(int $categoryId): int
-    {
-        $connection = $this->getConnection();
-        return (int)$connection->fetchOne(
-            $connection->select()
-                ->from(['cat_link' => $this->getTable('slova_blog_post_category')], ['cnt' => 'COUNT(*)'])
-                ->join(
-                    ['post' => $this->getTable('slova_blog_post')],
-                    'post.post_id = cat_link.post_id AND post.is_active = 1',
-                    []
-                )
-                ->where('cat_link.category_id = ?', $categoryId)
-        );
-    }
-
     /**
-     * @return array<int,int> [category_id => active post count]
+     * Published posts of every category, keyed by category id.
+     *
+     * @param int|null $storeId only posts shown in this store view
+     * @return array<int,int>
      */
-    public function getPostCounts(): array
+    public function getPostCounts(?int $storeId = null): array
     {
         $connection = $this->getConnection();
         $select = $connection->select()
@@ -74,12 +44,46 @@ class Category extends AbstractDb
                 []
             )
             ->group('cat_link.category_id');
-
-        $rows = $connection->fetchAll($select);
-        $map = [];
-        foreach ($rows as $row) {
-            $map[(int)$row['category_id']] = (int)$row['cnt'];
+        if ($storeId !== null) {
+            $select->where('post.post_id IN (?)', new \Zend_Db_Expr(
+                (string)$connection->select()
+                    ->from($this->getTable('slova_blog_post_store'), ['post_id'])
+                    ->where('store_id IN (?)', [0, $storeId])
+            ));
         }
-        return $map;
+
+        return array_map('intval', $connection->fetchPairs($select));
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function getStoreTable(): string
+    {
+        return 'slova_blog_category_store';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function getUrlKeyTakenMessage(): Phrase
+    {
+        return __('A category with this URL key already exists.');
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function generateUrls(int $id, string $urlKey, array $storeIds, bool $leaveRedirects): void
+    {
+        $this->urlRewriteGenerator->writeForCategory($id, $urlKey, $storeIds, $leaveRedirects);
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function deleteUrls(int $id): void
+    {
+        $this->urlRewriteGenerator->deleteForCategory($id);
     }
 }

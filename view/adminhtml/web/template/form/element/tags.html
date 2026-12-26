@@ -1,0 +1,37 @@
+<!--
+/**
+ * Slova_Blog: the Tags field of the post form.
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+-->
+<div class="slova-blog-tags">
+    <!-- ko foreach: names -->
+    <span class="slova-blog-tags__tag">
+        <span data-bind="text: $data"></span>
+        <button type="button" class="slova-blog-tags__remove"
+                data-bind="click: function () { $parent.remove($data); }, attr: {'aria-label': $parent.getRemoveLabel($data)}">×</button>
+    </span>
+    <!-- /ko -->
+    <span class="slova-blog-tags__entry">
+        <input type="text" class="slova-blog-tags__input" autocomplete="off" maxlength="200" role="combobox" aria-autocomplete="list"
+               data-bind="textInput: typed,
+                          disable: disabled,
+                          event: {keydown: onKeydown, focus: onFocus, blur: onBlur},
+                          attr: {
+                              id: uid,
+                              'aria-describedby': noticeId,
+                              'aria-expanded': isListShown() ? 'true' : 'false',
+                              'aria-controls': uid + '-list',
+                              'aria-activedescendant': isListShown() && active() >= 0 ? uid + '-' + active() : null
+                          }"/>
+        <ul class="slova-blog-tags__list" role="listbox"
+            data-bind="visible: isListShown, foreach: suggestions, attr: {id: uid + '-list'}">
+            <li class="slova-blog-tags__option" role="option"
+                data-bind="text: $data,
+                           css: {'is-active': $index() === $parent.active()},
+                           attr: {id: $parent.uid + '-' + $index(), 'aria-selected': $index() === $parent.active() ? 'true' : 'false'},
+                           event: {mousedown: function () { return false; }},
+                           click: function () { $parent.pick($data); }"></li>
+        </ul>
+    </span>
+</div>

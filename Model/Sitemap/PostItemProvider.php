@@ -42,6 +42,7 @@ class PostItemProvider implements ItemProviderInterface
         $collection = $this->collectionFactory->create()
             ->addActiveFilter()
             ->addPublishedFilter()
+            ->addStoreFilter($storeId)
             ->applyDefaultOrder();
 
         $items = [];

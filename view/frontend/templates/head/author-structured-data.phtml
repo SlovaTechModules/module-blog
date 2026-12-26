@@ -1,0 +1,17 @@
+<?php
+/**
+ * Slova_Blog — JSON-LD of an author page.
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
+declare(strict_types=1);
+
+use Slova\Blog\Block\Author;
+
+/** @var Author $block */
+
+$json = $block->getProfileJsonLd();
+?>
+<?php if ($json !== ''): ?>
+<script type="application/ld+json"><?= /* @noEscape */ $json ?></script>
+<?php endif; ?>

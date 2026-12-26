@@ -24,13 +24,19 @@
         <column xsi:type="text" name="side_text" nullable="true" comment="Intro side-section plain text"/>
         <column xsi:type="varchar" name="side_image" length="255" nullable="true" comment="Intro side-section image path"/>
         <column xsi:type="varchar" name="side_image_alt" length="255" nullable="true" comment="Intro side-section image alt"/>
+        <column xsi:type="int" name="author_id" padding="10" unsigned="true" nullable="true" identity="false" comment="Author ID"/>
+        <column xsi:type="smallint" name="show_on_product" padding="6" unsigned="true" nullable="false" default="1" comment="Show on the pages of its products"/>
 
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="post_id"/>
         </constraint>
-        <constraint xsi:type="unique" referenceId="SLOVA_BLOG_POST_URL_KEY">
-            <column name="url_key"/>
-        </constraint>
+        <!-- The URL key is unique per store view, not in the table: checked by the resource model. -->
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_AUTHOR_ID_SLOVA_BLOG_AUTHOR_AUTHOR_ID"
+                    table="slova_blog_post" column="author_id"
+                    referenceTable="slova_blog_author" referenceColumn="author_id" onDelete="SET NULL"/>
+        <index referenceId="SLOVA_BLOG_POST_AUTHOR_ID" indexType="btree">
+            <column name="author_id"/>
+        </index>
         <index referenceId="SLOVA_BLOG_POST_IS_ACTIVE_PUBLISHED_AT" indexType="btree">
             <column name="is_active"/>
             <column name="published_at"/>
@@ -43,12 +49,11 @@
         <column xsi:type="varchar" name="url_key" length="255" nullable="false" comment="URL Key"/>
         <column xsi:type="smallint" name="is_active" padding="6" unsigned="true" nullable="false" default="1" comment="Is Active"/>
         <column xsi:type="int" name="sort_order" padding="10" unsigned="true" nullable="false" default="0" comment="Sort Order"/>
+        <column xsi:type="varchar" name="meta_title" length="255" nullable="true" comment="Meta Title"/>
+        <column xsi:type="text" name="meta_description" nullable="true" comment="Meta Description"/>
 
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="category_id"/>
-        </constraint>
-        <constraint xsi:type="unique" referenceId="SLOVA_BLOG_CATEGORY_URL_KEY">
-            <column name="url_key"/>
         </constraint>
     </table>
 
@@ -83,11 +88,117 @@
         <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_PRD_POST_ID_SLOVA_BLOG_POST_POST_ID"
                     table="slova_blog_post_product" column="post_id"
                     referenceTable="slova_blog_post" referenceColumn="post_id" onDelete="CASCADE"/>
-        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_PRD_PRD_ID_CAT_PRD_ENTT_ENTT_ID"
-                    table="slova_blog_post_product" column="product_id"
-                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
         <index referenceId="SLOVA_BLOG_POST_PRODUCT_PRODUCT_ID" indexType="btree">
             <column name="product_id"/>
+        </index>
+    </table>
+
+    <table name="slova_blog_author" resource="default" engine="innodb" comment="Slova Blog Author">
+        <column xsi:type="int" name="author_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Author ID"/>
+        <column xsi:type="varchar" name="name" length="255" nullable="false" comment="Name"/>
+        <column xsi:type="varchar" name="url_key" length="255" nullable="false" comment="URL Key"/>
+        <column xsi:type="smallint" name="is_active" padding="6" unsigned="true" nullable="false" default="1" comment="Is Active"/>
+        <column xsi:type="varchar" name="job_title" length="255" nullable="true" comment="Role"/>
+        <column xsi:type="varchar" name="photo" length="255" nullable="true" comment="Photo Path"/>
+        <column xsi:type="text" name="bio" nullable="true" comment="Bio"/>
+        <column xsi:type="text" name="links" nullable="true" comment="Profiles elsewhere, one URL per line"/>
+        <column xsi:type="varchar" name="meta_title" length="255" nullable="true" comment="Meta Title"/>
+        <column xsi:type="text" name="meta_description" nullable="true" comment="Meta Description"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="author_id"/>
+        </constraint>
+    </table>
+
+    <table name="slova_blog_post_store" resource="default" engine="innodb" comment="Post to Store View link">
+        <column xsi:type="int" name="post_id" padding="10" unsigned="true" nullable="false" identity="false" comment="Post ID"/>
+        <column xsi:type="smallint" name="store_id" padding="5" unsigned="true" nullable="false" identity="false" comment="Store ID, 0 = all store views"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="post_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_STORE_POST_ID_SLOVA_BLOG_POST_POST_ID"
+                    table="slova_blog_post_store" column="post_id"
+                    referenceTable="slova_blog_post" referenceColumn="post_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_STORE_STORE_ID_STORE_STORE_ID"
+                    table="slova_blog_post_store" column="store_id"
+                    referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="SLOVA_BLOG_POST_STORE_STORE_ID" indexType="btree">
+            <column name="store_id"/>
+        </index>
+    </table>
+
+    <table name="slova_blog_category_store" resource="default" engine="innodb" comment="Category to Store View link">
+        <column xsi:type="int" name="category_id" padding="10" unsigned="true" nullable="false" identity="false" comment="Category ID"/>
+        <column xsi:type="smallint" name="store_id" padding="5" unsigned="true" nullable="false" identity="false" comment="Store ID, 0 = all store views"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="category_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_CATEGORY_STORE_CATEGORY_ID_SLOVA_BLOG_CATEGORY_CATEGORY_ID"
+                    table="slova_blog_category_store" column="category_id"
+                    referenceTable="slova_blog_category" referenceColumn="category_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_CATEGORY_STORE_STORE_ID_STORE_STORE_ID"
+                    table="slova_blog_category_store" column="store_id"
+                    referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="SLOVA_BLOG_CATEGORY_STORE_STORE_ID" indexType="btree">
+            <column name="store_id"/>
+        </index>
+    </table>
+
+    <table name="slova_blog_author_store" resource="default" engine="innodb" comment="Author to Store View link">
+        <column xsi:type="int" name="author_id" padding="10" unsigned="true" nullable="false" identity="false" comment="Author ID"/>
+        <column xsi:type="smallint" name="store_id" padding="5" unsigned="true" nullable="false" identity="false" comment="Store ID, 0 = all store views"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="author_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_AUTHOR_STORE_AUTHOR_ID_SLOVA_BLOG_AUTHOR_AUTHOR_ID"
+                    table="slova_blog_author_store" column="author_id"
+                    referenceTable="slova_blog_author" referenceColumn="author_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_AUTHOR_STORE_STORE_ID_STORE_STORE_ID"
+                    table="slova_blog_author_store" column="store_id"
+                    referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="SLOVA_BLOG_AUTHOR_STORE_STORE_ID" indexType="btree">
+            <column name="store_id"/>
+        </index>
+    </table>
+
+    <table name="slova_blog_tag" resource="default" engine="innodb" comment="Slova Blog Tag">
+        <column xsi:type="int" name="tag_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Tag ID"/>
+        <column xsi:type="varchar" name="name" length="255" nullable="false" comment="Name"/>
+        <column xsi:type="varchar" name="url_key" length="255" nullable="false" comment="URL Key"/>
+        <column xsi:type="varchar" name="meta_title" length="255" nullable="true" comment="Meta Title"/>
+        <column xsi:type="text" name="meta_description" nullable="true" comment="Meta Description"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="tag_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SLOVA_BLOG_TAG_URL_KEY">
+            <column name="url_key"/>
+        </constraint>
+    </table>
+
+    <table name="slova_blog_post_tag" resource="default" engine="innodb" comment="Post to Tag link">
+        <column xsi:type="int" name="post_id" padding="10" unsigned="true" nullable="false" identity="false" comment="Post ID"/>
+        <column xsi:type="int" name="tag_id" padding="10" unsigned="true" nullable="false" identity="false" comment="Tag ID"/>
+        <column xsi:type="int" name="position" padding="10" unsigned="true" nullable="false" identity="false" default="0" comment="Position"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="post_id"/>
+            <column name="tag_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_TAG_POST_ID_SLOVA_BLOG_POST_POST_ID"
+                    table="slova_blog_post_tag" column="post_id"
+                    referenceTable="slova_blog_post" referenceColumn="post_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="SLOVA_BLOG_POST_TAG_TAG_ID_SLOVA_BLOG_TAG_TAG_ID"
+                    table="slova_blog_post_tag" column="tag_id"
+                    referenceTable="slova_blog_tag" referenceColumn="tag_id" onDelete="CASCADE"/>
+        <index referenceId="SLOVA_BLOG_POST_TAG_TAG_ID" indexType="btree">
+            <column name="tag_id"/>
         </index>
     </table>
 

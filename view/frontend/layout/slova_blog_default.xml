@@ -22,6 +22,7 @@
                     <argument name="style_view_model" xsi:type="object">Slova\Blog\ViewModel\Style</argument>
                 </arguments>
             </block>
+            <block class="Slova\Blog\Block\Head\RssLink" name="slova.blog.head.rss"/>
         </referenceBlock>
         <referenceContainer name="columns.top">
             <block class="Slova\Blog\Block\HeaderBand"

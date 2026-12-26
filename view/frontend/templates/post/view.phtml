@@ -8,16 +8,12 @@
 
 declare(strict_types=1);
 
-use Hyva\Theme\Model\ViewModelRegistry;
-use Hyva\Theme\ViewModel\ProductListItem;
-use Magento\Catalog\Block\Product\ReviewRendererInterface;
 use Magento\Framework\Escaper;
 use Slova\Blog\Block\PostView;
 use Slova\Blog\ViewModel\Image;
 
 /** @var PostView $block */
 /** @var Escaper $escaper */
-/** @var ViewModelRegistry $viewModels */
 
 $post = $block->getPost();
 if (!$post) {
@@ -28,6 +24,8 @@ if (!$post) {
 $imageVm = $block->getData('image_view_model');
 $date = $block->getFormattedDate();
 $showHero = $block->shouldShowFeaturedImage();
+$author = $block->getAuthor();
+$tags = $block->getTags();
 ?>
 <article class="slova-blog-post">
     <header class="slova-blog-post__header">
@@ -37,6 +35,14 @@ $showHero = $block->shouldShowFeaturedImage();
                 <a href="<?= $escaper->escapeUrl($block->getCategoryUrl((string)$category->getUrlKey())) ?>"
                    class="slova-blog-pill"><?= $escaper->escapeHtml($category->getName()) ?></a>
             <?php endforeach; ?>
+            <?php if ($author): ?>
+                <span class="slova-blog-post__author"><?= /* @noEscape */ __(
+                    'By %1',
+                    '<a class="slova-blog-author__link" rel="author" href="'
+                    . $escaper->escapeUrl($block->getAuthorUrl((string)$author->getUrlKey())) . '">'
+                    . $escaper->escapeHtml($author->getName()) . '</a>'
+                ) ?></span>
+            <?php endif; ?>
             <?php if ($date !== ''): ?>
                 <time class="slova-blog-post__date" datetime="<?= $escaper->escapeHtml($block->getIsoDate()) ?>">
                     <?= $escaper->escapeHtml($date) ?>
@@ -84,6 +90,20 @@ $showHero = $block->shouldShowFeaturedImage();
     <div class="slova-blog-post__content">
         <?= /* @noEscape */ $block->getProcessedContent() ?>
     </div>
+    <?php if ($tags): ?>
+        <ul class="slova-blog-post__tags" role="list" aria-label="<?= $escaper->escapeHtmlAttr(__('Tags')) ?>">
+            <?php foreach ($tags as $tag): ?>
+                <li>
+                    <?php if ($tag['url'] !== ''): ?>
+                        <a class="slova-blog-post__tag" rel="tag" href="<?= $escaper->escapeUrl($tag['url']) ?>"><?= $escaper->escapeHtml($tag['name']) ?></a>
+                    <?php else: ?>
+                        <span class="slova-blog-post__tag"><?= $escaper->escapeHtml($tag['name']) ?></span>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <?= $block->getChildHtml('author') ?>
 </article>
 
 <?php
@@ -109,37 +129,4 @@ $nextPost = $block->getNextPost();
     </nav>
 <?php endif; ?>
 
-<?php $relatedProducts = $block->getRelatedProducts(); ?>
-<?php if ($relatedProducts): ?>
-    <?php
-    /** @var ProductListItem $productListItem */
-    $productListItem = $viewModels->require(ProductListItem::class);
-    $itemRenderer = $block->getLayout()->getBlock('product_list_item');
-    $relatedTitle = $block->getRelatedTitle();
-    ?>
-    <?php if ($itemRenderer): ?>
-        <section class="slova-blog-related snap-slider"
-                 aria-label="<?= $escaper->escapeHtmlAttr($relatedTitle) ?>"
-                 x-data
-                 x-snap-slider.auto-pager.group-pager
-                 x-defer="intersect">
-            <h2 class="slova-blog-related__title"><?= $escaper->escapeHtml($relatedTitle) ?></h2>
-            <div class="snap-track" data-track tabindex="0">
-                <?php foreach ($relatedProducts as $product): ?>
-                    <div class="slova-blog-related__item">
-                        <?= /* @noEscape */ $productListItem->getItemHtmlWithRenderer(
-                            $itemRenderer,
-                            $product,
-                            $block,
-                            'grid',
-                            ReviewRendererInterface::SHORT_VIEW,
-                            'category_page_grid',
-                            false
-                        ) ?>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            <div class="snap-pager" data-pager></div>
-        </section>
-    <?php endif; ?>
-<?php endif; ?>
+<?= $block->getChildHtml('related') ?>

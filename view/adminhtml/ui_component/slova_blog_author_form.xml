@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">slova_blog_author_form.slova_blog_author_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Author</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="back" class="Slova\Blog\Block\Adminhtml\Author\Edit\BackButton"/>
+            <button name="delete" class="Slova\Blog\Block\Adminhtml\Author\Edit\DeleteButton"/>
+            <button name="save" class="Slova\Blog\Block\Adminhtml\Category\Edit\SaveButton"/>
+            <button name="save_and_continue" class="Slova\Blog\Block\Adminhtml\Category\Edit\SaveAndContinueButton"/>
+        </buttons>
+        <namespace>slova_blog_author_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>slova_blog_author_form.slova_blog_author_form_data_source</dep>
+        </deps>
+    </settings>
+
+    <dataSource name="slova_blog_author_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="slova_blog/author/save"/>
+        </settings>
+        <dataProvider class="Slova\Blog\Model\Author\DataProvider" name="slova_blog_author_form_data_source">
+            <settings>
+                <requestFieldName>author_id</requestFieldName>
+                <primaryFieldName>author_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <fieldset name="general">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+        <field name="author_id" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <dataScope>author_id</dataScope>
+            </settings>
+        </field>
+        <field name="name" sortOrder="10" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Name</label>
+                <dataScope>name</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="url_key" sortOrder="20" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">URL Key</label>
+                <dataScope>url_key</dataScope>
+                <notice translate="true">Leave empty to generate it from the name.</notice>
+            </settings>
+        </field>
+        <field name="job_title" sortOrder="15" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Role</label>
+                <dataScope>job_title</dataScope>
+                <notice translate="true">Shown under the name, e.g. Running coach.</notice>
+            </settings>
+        </field>
+        <field name="photo" sortOrder="22" formElement="imageUploader">
+            <settings>
+                <label translate="true">Photo</label>
+                <componentType>imageUploader</componentType>
+                <dataScope>photo</dataScope>
+                <notice translate="true">Shown in a circle. A square picture of at least 256×256 works best.</notice>
+            </settings>
+            <formElements>
+                <imageUploader>
+                    <settings>
+                        <allowedExtensions>jpg jpeg gif png webp</allowedExtensions>
+                        <maxFileSize>5242880</maxFileSize>
+                        <uploaderConfig>
+                            <param xsi:type="string" name="url">slova_blog/author_image/upload</param>
+                        </uploaderConfig>
+                        <previewTmpl>Magento_Catalog/image-preview</previewTmpl>
+                    </settings>
+                </imageUploader>
+            </formElements>
+        </field>
+        <field name="bio" sortOrder="24" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Bio</label>
+                <dataScope>bio</dataScope>
+                <notice translate="true">A few sentences, shown on the author page and in the box under their posts. For bold, wrap text in &lt;strong&gt;…&lt;/strong&gt;; for italic, in &lt;em&gt;…&lt;/em&gt;. Any other HTML is shown as text.</notice>
+            </settings>
+        </field>
+        <field name="links" sortOrder="26" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Profiles Elsewhere</label>
+                <dataScope>links</dataScope>
+                <notice translate="true">One web address per line, e.g. a LinkedIn or Wikipedia page. Not shown on the page: they go into the structured data, so search engines know who the author is.</notice>
+            </settings>
+        </field>
+        <field name="store_ids" sortOrder="28" formElement="multiselect">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>int</dataType>
+                <label translate="true">Store View</label>
+                <dataScope>store_ids</dataScope>
+                <notice translate="true">Where the author page is shown.</notice>
+            </settings>
+            <formElements>
+                <multiselect>
+                    <settings>
+                        <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                    </settings>
+                </multiselect>
+            </formElements>
+        </field>
+        <field name="is_active" sortOrder="30" formElement="checkbox">
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Active</label>
+                <dataScope>is_active</dataScope>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+    </fieldset>
+
+    <fieldset name="seo">
+        <settings>
+            <label translate="true">SEO</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+        <field name="meta_title" sortOrder="10" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Meta Title</label>
+                <dataScope>meta_title</dataScope>
+                <notice translate="true">Leave empty to use the name.</notice>
+            </settings>
+        </field>
+        <field name="meta_description" sortOrder="20" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Meta Description</label>
+                <dataScope>meta_description</dataScope>
+                <notice translate="true">The text search engines may show for the author page.</notice>
+            </settings>
+        </field>
+    </fieldset>
+
+</form>

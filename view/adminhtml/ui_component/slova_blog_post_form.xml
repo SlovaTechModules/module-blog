@@ -192,13 +192,75 @@
                 </multiselect>
             </formElements>
         </field>
+        <field name="tags" sortOrder="62" component="Slova_Blog/js/form/element/tags" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Tags</label>
+                <dataScope>tags</dataScope>
+                <notice translate="true">Type a tag and press Enter or a comma. Tags are links under the post, each to a page with all its posts. Without tags, nothing is shown.</notice>
+                <elementTmpl>Slova_Blog/form/element/tags</elementTmpl>
+            </settings>
+        </field>
+        <field name="author_id" sortOrder="65" formElement="select">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Author</label>
+                <dataScope>author_id</dataScope>
+                <notice translate="true">Authors are added under Content &gt; Blog &gt; Authors.</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Slova\Blog\Model\Source\Authors"/>
+                        <caption translate="true">No author</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="store_ids" sortOrder="75" formElement="multiselect">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>int</dataType>
+                <label translate="true">Store View</label>
+                <dataScope>store_ids</dataScope>
+                <notice translate="true">Where the post is shown. Posts in other languages are separate posts, each in its own store view.</notice>
+            </settings>
+            <formElements>
+                <multiselect>
+                    <settings>
+                        <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                    </settings>
+                </multiselect>
+            </formElements>
+        </field>
         <field name="related_skus" sortOrder="70" formElement="textarea">
             <settings>
                 <dataType>text</dataType>
                 <label translate="true">Related Products (SKUs)</label>
                 <dataScope>related_skus</dataScope>
-                <notice translate="true">Comma-separated SKUs, shown in a product slider under the post. Unknown SKUs are ignored.</notice>
+                <notice translate="true">Comma-separated SKUs, shown under the post in this order. Unknown SKUs are ignored.</notice>
             </settings>
+        </field>
+        <field name="show_on_product" sortOrder="72" formElement="checkbox">
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Show on the Product Page</label>
+                <dataScope>show_on_product</dataScope>
+                <notice translate="true">The pages of the products above list this post. Turn it off for a post that only mentions them: the products stay under the post.</notice>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
         </field>
         <field name="is_active" sortOrder="80" formElement="checkbox">
             <settings>
@@ -255,7 +317,7 @@
                 <dataType>text</dataType>
                 <label translate="true">Intro Text</label>
                 <dataScope>side_text</dataScope>
-                <notice translate="true">Shown in the left column, aligned right. For bold, wrap text in &lt;strong&gt;…&lt;/strong&gt;; for italic, in &lt;em&gt;…&lt;/em&gt;. Example: a &lt;em&gt;wonderful&lt;/em&gt; story about &lt;strong&gt;courage&lt;/strong&gt;. Press Enter for a new line and Enter twice for a new paragraph. Other HTML tags are ignored.</notice>
+                <notice translate="true">Shown in the left column, aligned right. For bold, wrap text in &lt;strong&gt;…&lt;/strong&gt;; for italic, in &lt;em&gt;…&lt;/em&gt;. Example: a &lt;em&gt;wonderful&lt;/em&gt; story about &lt;strong&gt;courage&lt;/strong&gt;. Press Enter for a new line and Enter twice for a new paragraph. Any other HTML is shown as text.</notice>
             </settings>
         </field>
         <field name="side_image" sortOrder="20" formElement="imageUploader">

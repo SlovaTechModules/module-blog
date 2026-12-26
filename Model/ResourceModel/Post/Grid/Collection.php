@@ -4,14 +4,14 @@ declare(strict_types=1);
 namespace Slova\Blog\Model\ResourceModel\Post\Grid;
 
 use Magento\Framework\DB\Select;
-use Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult;
+use Slova\Blog\Model\ResourceModel\Grid\AbstractCollection;
 
 /**
  * Posts grid in the admin. Its "Published" column holds the date the storefront shows
  * and sorts by: the publish date, or the creation date when no publish date was set.
  * With the raw column, sorting and filtering did nothing for posts without a publish date.
  */
-class Collection extends SearchResult
+class Collection extends AbstractCollection
 {
     private const PUBLISHED_AT = 'published_at';
     private const EFFECTIVE_DATE = 'COALESCE(main_table.published_at, main_table.created_at)';

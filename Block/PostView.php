@@ -18,8 +18,12 @@ use Magento\Framework\DataObject\IdentityInterface;
 use Magento\Framework\Registry;
 use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Template;
+use Slova\Blog\Api\Data\AuthorInterface;
 use Slova\Blog\Api\Data\PostInterface;
+use Slova\Blog\Api\Data\TagInterface;
 use Slova\Blog\Controller\Post\Preview as PreviewController;
+use Slova\Blog\Model\Author;
+use Slova\Blog\Model\AuthorProvider;
 use Slova\Blog\Model\Category;
 use Slova\Blog\Model\Config;
 use Slova\Blog\Model\DateFormatter;
@@ -31,7 +35,7 @@ use Slova\Blog\Model\Url as BlogUrl;
 use Slova\Blog\Service\ContentProcessor;
 
 /**
- * A single post: header, intro section or hero image, content, previous/next links
+ * A single post: header, intro section or hero image, content, tags, previous/next links
  * within its category and the related products slider. Also sets the page meta data,
  * Open Graph / Twitter Card tags and breadcrumbs.
  */
@@ -42,6 +46,9 @@ class PostView extends Template implements IdentityInterface
 
     /** @var string[]|null media paths of the content's images */
     private ?array $contentImagePaths = null;
+
+    /** @var Product[]|null */
+    private ?array $relatedProducts = null;
 
     /** @var CatalogConfig */
     private CatalogConfig $catalogConfig;
@@ -58,6 +65,7 @@ class PostView extends Template implements IdentityInterface
      * @param Config $config
      * @param FilterProvider $filterProvider
      * @param Resizer $resizer
+     * @param AuthorProvider $authorProvider
      * @param array $data
      * @param CatalogConfig|null $catalogConfig
      */
@@ -73,6 +81,7 @@ class PostView extends Template implements IdentityInterface
         private readonly Config $config,
         private readonly FilterProvider $filterProvider,
         private readonly Resizer $resizer,
+        private readonly AuthorProvider $authorProvider,
         array $data = [],
         ?CatalogConfig $catalogConfig = null
     ) {
@@ -90,6 +99,45 @@ class PostView extends Template implements IdentityInterface
     {
         $post = $this->registry->registry('current_blog_post');
         return $post instanceof Post ? $post : null;
+    }
+
+    /**
+     * Author of the post, or null.
+     *
+     * @return Author|null
+     */
+    public function getAuthor(): ?Author
+    {
+        $post = $this->getPost();
+        return $post ? $this->authorProvider->getForPost($post) : null;
+    }
+
+    /**
+     * Public URL of an author page.
+     *
+     * @param string $urlKey
+     * @return string
+     */
+    public function getAuthorUrl(string $urlKey): string
+    {
+        return $this->blogUrl->getAuthorUrl($urlKey);
+    }
+
+    /**
+     * Tags of the post. In a preview, one that is not saved yet has no page and no URL.
+     *
+     * @return array<int,array{name:string,url:string}>
+     */
+    public function getTags(): array
+    {
+        $tags = [];
+        foreach ($this->getPost()?->getTags() ?? [] as $tag) {
+            $tags[] = [
+                'name' => (string)$tag->getName(),
+                'url' => $tag->getId() ? $this->blogUrl->getTagUrl((string)$tag->getUrlKey()) : '',
+            ];
+        }
+        return $tags;
     }
 
     /**
@@ -256,13 +304,13 @@ class PostView extends Template implements IdentityInterface
     }
 
     /**
-     * Heading of the related products slider (setting).
+     * Heading of the related products (setting), for as many as are shown.
      *
      * @return string
      */
     public function getRelatedTitle(): string
     {
-        return $this->config->getRelatedTitle();
+        return $this->config->getRelatedTitle(count($this->getRelatedProducts()));
     }
 
     /**
@@ -278,6 +326,7 @@ class PostView extends Template implements IdentityInterface
         }
         $collection = $this->categoryCollectionFactory->create()
             ->addActiveFilter()
+            ->addStoreFilter((int)$this->_storeManager->getStore()->getId())
             ->applyDefaultOrder()
             ->addFieldToFilter('category_id', ['in' => $ids]);
         return array_values($collection->getItems());
@@ -291,6 +340,10 @@ class PostView extends Template implements IdentityInterface
      */
     public function getRelatedProducts(): array
     {
+        if ($this->relatedProducts !== null) {
+            return $this->relatedProducts;
+        }
+        $this->relatedProducts = [];
         $ids = $this->getPost()?->getProductIds();
         if (!$ids) {
             return [];
@@ -312,13 +365,12 @@ class PostView extends Template implements IdentityInterface
             ->addFinalPrice();
 
         $items = $collection->getItems();
-        $ordered = [];
         foreach ($ids as $id) {
             if (isset($items[(int)$id])) {
-                $ordered[] = $items[(int)$id];
+                $this->relatedProducts[] = $items[(int)$id];
             }
         }
-        return $ordered;
+        return $this->relatedProducts;
     }
 
     /**
@@ -342,7 +394,10 @@ class PostView extends Template implements IdentityInterface
     }
 
     /**
-     * @inheritDoc
+     * Cache tags: the post, its author, tags and products, so a new price or stock status shows
+     * here too.
+     *
+     * @return string[]
      */
     public function getIdentities(): array
     {
@@ -350,7 +405,17 @@ class PostView extends Template implements IdentityInterface
         if (!$post) {
             return [PostInterface::CACHE_TAG];
         }
-        return [PostInterface::CACHE_TAG . '_' . $post->getId()];
+        $tags = [PostInterface::CACHE_TAG . '_' . $post->getId()];
+        if ($post->getData('author_id')) {
+            $tags[] = AuthorInterface::CACHE_TAG . '_' . (int)$post->getData('author_id');
+        }
+        foreach ($post->getTags() as $tag) {
+            $tags[] = TagInterface::CACHE_TAG . '_' . (int)$tag->getId();
+        }
+        foreach ($post->getProductIds() as $productId) {
+            $tags[] = Product::CACHE_TAG . '_' . (int)$productId;
+        }
+        return $tags;
     }
 
     /**
@@ -471,7 +536,12 @@ class PostView extends Template implements IdentityInterface
         }
         /** @var \Slova\Blog\Model\ResourceModel\Post $resource */
         $resource = $post->getResource();
-        $row = $resource->getNeighborInCategory((int)$post->getId(), (int)$category->getId(), $direction);
+        $row = $resource->getNeighborInCategory(
+            (int)$post->getId(),
+            (int)$category->getId(),
+            $direction,
+            (int)$this->_storeManager->getStore()->getId()
+        );
         if (!$row) {
             return null;
         }
@@ -512,6 +582,10 @@ class PostView extends Template implements IdentityInterface
         $modified = $this->dateFormatter->iso((string)$post->getUpdatedAt());
         if ($modified !== '') {
             $this->pageConfig->setMetadata('article:modified_time', $modified);
+        }
+        $author = $this->getAuthor();
+        if ($author) {
+            $this->pageConfig->setMetadata('article:author', $this->getAuthorUrl((string)$author->getUrlKey()));
         }
 
         $this->pageConfig->setMetadata('twitter:card', $image !== '' ? 'summary_large_image' : 'summary');

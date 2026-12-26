@@ -12,10 +12,13 @@ use Magento\Framework\Registry;
 use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Template;
 use Slova\Blog\Block\PostList;
+use Slova\Blog\Model\AuthorProvider;
+use Slova\Blog\Model\AuthorSchema;
 use Slova\Blog\Model\Category;
 use Slova\Blog\Model\Config;
 use Slova\Blog\Model\DateFormatter;
 use Slova\Blog\Model\Post;
+use Slova\Blog\Model\Tag;
 use Slova\Blog\Model\Url as BlogUrl;
 
 /**
@@ -29,6 +32,8 @@ class StructuredData extends Template
      * @param BlogUrl $blogUrl
      * @param Config $config
      * @param DateFormatter $dateFormatter
+     * @param AuthorProvider $authorProvider
+     * @param AuthorSchema $authorSchema
      * @param array $data
      */
     public function __construct(
@@ -37,6 +42,8 @@ class StructuredData extends Template
         private readonly BlogUrl $blogUrl,
         private readonly Config $config,
         private readonly DateFormatter $dateFormatter,
+        private readonly AuthorProvider $authorProvider,
+        private readonly AuthorSchema $authorSchema,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -72,6 +79,8 @@ class StructuredData extends Template
         $imagePath = PostList::resolveImagePath((string)($post->getOgImage() ?: $post->getFeaturedImage()));
         $description = trim(strip_tags((string)($post->getMetaDescription() ?: $post->getShortContent())));
 
+        $author = $this->authorProvider->getForPost($post);
+
         $article = array_filter([
             '@type' => 'Article',
             '@id' => $postUrl . '#article',
@@ -83,6 +92,8 @@ class StructuredData extends Template
             'dateModified' => $this->dateFormatter->iso((string)$post->getUpdatedAt()),
             'image' => $imagePath !== '' ? $store->getBaseUrl(UrlInterface::URL_TYPE_MEDIA) . $imagePath : '',
             'description' => $description,
+            'author' => $author ? $this->authorSchema->getPerson($author) : null,
+            'keywords' => implode(', ', array_map(static fn (Tag $tag): string => (string)$tag->getName(), $post->getTags())),
             'publisher' => [
                 '@type' => 'Organization',
                 'name' => (string)$store->getFrontendName(),

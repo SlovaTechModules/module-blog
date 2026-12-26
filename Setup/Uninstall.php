@@ -21,12 +21,25 @@ class Uninstall implements UninstallInterface
 {
     private const TABLES = [
         'slova_blog_post_product',
+        'slova_blog_post_tag',
         'slova_blog_post_category',
+        'slova_blog_post_store',
+        'slova_blog_category_store',
+        'slova_blog_author_store',
         'slova_blog_post',
         'slova_blog_category',
+        'slova_blog_author',
+        'slova_blog_tag',
     ];
 
-    private const ENTITY_TYPES = ['slova_blog_post', 'slova_blog_category', 'slova_blog_index'];
+    private const ENTITY_TYPES = [
+        'slova_blog_post',
+        'slova_blog_category',
+        'slova_blog_author',
+        'slova_blog_tag',
+        'slova_blog_index',
+        'slova_blog_rss',
+    ];
 
     /**
      * Remove the module's data.

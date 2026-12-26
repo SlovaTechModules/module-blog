@@ -1,0 +1,50 @@
+<?php
+/**
+ * Slova_Blog — the products of a post on Hyvä: the theme's product cards in its slider.
+ * Copyright © Slova. Licensed under the MIT License, see LICENSE.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\ProductListItem;
+use Magento\Catalog\Block\Product\ReviewRendererInterface;
+use Magento\Framework\Escaper;
+use Slova\Blog\Block\RelatedProducts;
+
+/** @var RelatedProducts $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+$products = $block->getProducts();
+$itemRenderer = $block->getLayout()->getBlock('product_list_item');
+if (!$products || !$itemRenderer) {
+    return;
+}
+/** @var ProductListItem $productListItem */
+$productListItem = $viewModels->require(ProductListItem::class);
+$heading = $block->getHeading();
+?>
+<section class="slova-blog-related snap-slider"
+         aria-label="<?= $escaper->escapeHtmlAttr($heading) ?>"
+         x-data
+         x-snap-slider.auto-pager.group-pager
+         x-defer="intersect">
+    <h2 class="slova-blog-related__title"><?= $escaper->escapeHtml($heading) ?></h2>
+    <div class="snap-track" data-track tabindex="0">
+        <?php foreach ($products as $product): ?>
+            <div class="slova-blog-related__item">
+                <?= /* @noEscape */ $productListItem->getItemHtmlWithRenderer(
+                    $itemRenderer,
+                    $product,
+                    $block,
+                    'grid',
+                    ReviewRendererInterface::SHORT_VIEW,
+                    'category_page_grid',
+                    false
+                ) ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="snap-pager" data-pager></div>
+</section>

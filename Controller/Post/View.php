@@ -15,15 +15,15 @@ use Magento\Framework\Controller\Result\RedirectFactory;
 use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Registry;
 use Magento\Framework\View\Result\PageFactory;
-use Slova\Blog\Model\CategoryFactory;
+use Magento\Store\Model\StoreManagerInterface;
 use Slova\Blog\Model\PostFactory;
-use Slova\Blog\Model\ResourceModel\Category as CategoryResource;
+use Slova\Blog\Model\PrimaryCategory;
 use Slova\Blog\Model\ResourceModel\Post as PostResource;
 use Slova\Blog\Model\Url as BlogUrl;
 
 /**
- * A single post. Its first category becomes the current category (breadcrumbs,
- * sidebar highlight, previous/next links).
+ * A single post. The first of its categories that visitors can see becomes the current
+ * category (breadcrumbs, sidebar highlight, previous/next links).
  */
 class View implements HttpGetActionInterface
 {
@@ -34,10 +34,10 @@ class View implements HttpGetActionInterface
      * @param RedirectFactory $redirectFactory
      * @param PostFactory $postFactory
      * @param PostResource $postResource
-     * @param CategoryFactory $categoryFactory
-     * @param CategoryResource $categoryResource
+     * @param PrimaryCategory $primaryCategory
      * @param Registry $registry
      * @param BlogUrl $blogUrl
+     * @param StoreManagerInterface $storeManager
      */
     public function __construct(
         private readonly RequestInterface $request,
@@ -46,15 +46,15 @@ class View implements HttpGetActionInterface
         private readonly RedirectFactory $redirectFactory,
         private readonly PostFactory $postFactory,
         private readonly PostResource $postResource,
-        private readonly CategoryFactory $categoryFactory,
-        private readonly CategoryResource $categoryResource,
+        private readonly PrimaryCategory $primaryCategory,
         private readonly Registry $registry,
-        private readonly BlogUrl $blogUrl
+        private readonly BlogUrl $blogUrl,
+        private readonly StoreManagerInterface $storeManager
     ) {
     }
 
     /**
-     * Render the post; 404 if it is missing, disabled or scheduled for later.
+     * Render the post; 404 if it is missing, disabled, scheduled for later or not in this store view.
      *
      * @return ResultInterface
      */
@@ -65,7 +65,9 @@ class View implements HttpGetActionInterface
         if ($id) {
             $this->postResource->load($post, $id);
         }
-        if (!$post->getId() || (int)$post->getIsActive() !== 1) {
+        if (!$post->getId() || (int)$post->getIsActive() !== 1
+            || !$post->isVisibleInStore((int)$this->storeManager->getStore()->getId())
+        ) {
             return $this->resultForwardFactory->create()->forward('noroute');
         }
         $publishedAt = (string)$post->getPublishedAt();
@@ -82,13 +84,9 @@ class View implements HttpGetActionInterface
 
         $this->registry->register('current_blog_post', $post);
 
-        $categoryIds = $post->getCategoryIds();
-        if ($categoryIds) {
-            $category = $this->categoryFactory->create();
-            $this->categoryResource->load($category, (int)reset($categoryIds));
-            if ($category->getId() && (int)$category->getIsActive() === 1) {
-                $this->registry->register('current_blog_category', $category);
-            }
+        $category = $this->primaryCategory->getForPost($post);
+        if ($category) {
+            $this->registry->register('current_blog_category', $category);
         }
 
         return $this->resultPageFactory->create();

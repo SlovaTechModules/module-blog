@@ -1,14 +1,16 @@
 {
     "name": "slova/module-blog",
-    "description": "Free blog for Magento 2 on Hyvä: posts and categories, related products, clean URLs with your own prefix, WebP images, Article and BreadcrumbList structured data, sitemap, zero layout shift.",
+    "description": "Free shoppable blog for Magento 2, on Hyvä and Luma: bidirectional links between posts and products, save & preview, authors, tags, categories, WebP images, SEO (your own URLs, 301 redirects, structured data, sitemap) and zero layout shift.",
     "type": "magento2-module",
-    "version": "1.1.3",
+    "version": "1.2.0",
     "license": "MIT",
     "keywords": [
         "magento2",
         "hyva",
+        "luma",
         "blog",
         "magento2-blog",
+        "shoppable-blog",
         "content-marketing",
         "seo",
         "webp"
@@ -20,7 +22,7 @@
         }
     ],
     "require": {
-        "php": "~8.3.0||~8.4.0",
+        "php": "~8.3.0||~8.4.0||~8.5.0",
         "ext-gd": "*",
         "ext-intl": "*",
         "magento/framework": "^103.0.8",
@@ -33,8 +35,10 @@
         "magento/module-theme": "^101.1.8",
         "magento/module-ui": "^101.2.8",
         "magento/module-url-rewrite": "^102.0.7",
-        "magento/module-widget": "^101.2.8",
-        "hyva-themes/magento2-theme-module": "^1.4"
+        "magento/module-widget": "^101.2.8"
+    },
+    "suggest": {
+        "hyva-themes/magento2-theme-module": "Hyvä storefront (1.4 or newer): related products use Hyvä's product cards and slider"
     },
     "autoload": {
         "files": [

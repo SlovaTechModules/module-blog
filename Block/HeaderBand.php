@@ -13,7 +13,7 @@ use Magento\Framework\View\Element\Template;
 use Slova\Blog\Model\Config;
 
 /**
- * Full-width band under the header with the blog or category name.
+ * Full-width band under the header with the name of the blog, category, author or tag.
  *
  * Renders an <h1> on list pages; on a post page (argument "heading" = false) the
  * post title is the page's only <h1>, so the band uses a <p>.
@@ -36,7 +36,8 @@ class HeaderBand extends Template
     }
 
     /**
-     * Category name on a category page or post, else the blog title.
+     * Category name on a category page or post, author or tag name on their page, else the blog
+     * title.
      *
      * @return string
      */
@@ -45,6 +46,10 @@ class HeaderBand extends Template
         $category = $this->registry->registry('current_blog_category');
         if ($category && $category->getName()) {
             return (string)$category->getName();
+        }
+        $entity = $this->registry->registry('current_blog_author') ?: $this->registry->registry('current_blog_tag');
+        if ($entity && $entity->getName()) {
+            return (string)$entity->getName();
         }
         return $this->config->getTitle();
     }

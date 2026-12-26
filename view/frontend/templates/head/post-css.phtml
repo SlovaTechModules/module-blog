@@ -6,6 +6,15 @@
  */
 
 declare(strict_types=1);
+
+use Magento\Framework\View\Element\Template;
+use Slova\Blog\ViewModel\Style;
+
+/** @var Template $block */
+
+/** @var Style $style */
+$style = $block->getData('style_view_model');
+ob_start();
 ?>
 <style>
     .slova-blog-preview-notice {
@@ -43,6 +52,10 @@ declare(strict_types=1);
     .slova-blog-post__date:not(:first-child)::before {
         content: "·";
         margin-right: 0.5rem;
+    }
+    @media (max-width: 639px) {
+        .slova-blog-post__author + .slova-blog-post__date { flex-basis: 100%; }
+        .slova-blog-post__author + .slova-blog-post__date::before { content: none; }
     }
 
     .slova-blog-post__hero {
@@ -182,6 +195,32 @@ declare(strict_types=1);
     }
     .slova-blog-yt:hover .slova-blog-yt__btn { background: var(--slova-blog-accent); }
 
+    .slova-blog-post__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1.75rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    .slova-blog-post__tags > li { margin: 0; }
+    .slova-blog-post__tag,
+    .slova-blog-page a.slova-blog-post__tag,
+    .slova-blog-page a.slova-blog-post__tag:visited {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border: 1px solid var(--slova-blog-line);
+        border-radius: 9999px;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: var(--slova-blog-muted);
+        text-decoration: none;
+    }
+    .slova-blog-page a.slova-blog-post__tag:hover {
+        border-color: var(--slova-blog-accent);
+        color: var(--slova-blog-accent);
+    }
+
     .slova-blog-post__nav {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -226,6 +265,7 @@ declare(strict_types=1);
         font-weight: 700;
         color: var(--slova-blog-fg);
     }
+<?php if ($style->isHyva()): ?>
     .slova-blog-related .snap-track { --snap-cols: 1; }
     .slova-blog-related__item {
         display: flex;
@@ -234,4 +274,34 @@ declare(strict_types=1);
     @media (min-width: 640px) { .slova-blog-related .snap-track { --snap-cols: 2; } }
     @media (min-width: 1024px) { .slova-blog-related .snap-track { --snap-cols: 3; } }
     @media (min-width: 1280px) { .slova-blog-related .snap-track { --snap-cols: 4; } }
+<?php else: ?>
+
+    /* Luma: links, and the theme's product cards in a grid of our own. */
+    .slova-blog-page a.slova-blog-post__nav-link,
+    .slova-blog-page a.slova-blog-post__nav-link:visited {
+        color: var(--slova-blog-fg);
+        text-decoration: none;
+    }
+    .slova-blog-page a.slova-blog-post__nav-link:hover { color: var(--slova-blog-accent); }
+    .slova-blog-page .slova-blog-related__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin: 1.25rem 0 0;
+        padding: 0;
+    }
+    .slova-blog-page .slova-blog-related__grid .product-item {
+        width: auto;
+        margin: 0;
+        padding: 0;
+    }
+    .slova-blog-page .slova-blog-related__grid .product-item-info { width: auto; }
+    @media (min-width: 768px) {
+        .slova-blog-page .slova-blog-related__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1280px) {
+        .slova-blog-page .slova-blog-related__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+<?php endif; ?>
 </style>
+<?= /* @noEscape */ $style->css((string)ob_get_clean()) ?>

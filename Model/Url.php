@@ -10,6 +10,7 @@ namespace Slova\Blog\Model;
 
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\UrlInterface;
+use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 
 /**
@@ -20,6 +21,9 @@ class Url
 {
     /** Front name in etc/frontend/routes.xml: the target of every blog URL rewrite. */
     public const FRONT_NAME = 'blog';
+
+    /** The feed is at /prefix/rss. */
+    public const RSS_PATH = 'rss';
 
     /**
      * @param StoreManagerInterface $storeManager
@@ -67,6 +71,41 @@ class Url
     }
 
     /**
+     * Absolute URL of an author page.
+     *
+     * @param string $urlKey
+     * @param int|null $storeId
+     * @return string
+     */
+    public function getAuthorUrl(string $urlKey, ?int $storeId = null): string
+    {
+        return $this->getStoreBaseUrl($storeId) . $this->getAuthorRequestPath($urlKey, $storeId);
+    }
+
+    /**
+     * Absolute URL of a tag page.
+     *
+     * @param string $urlKey
+     * @param int|null $storeId
+     * @return string
+     */
+    public function getTagUrl(string $urlKey, ?int $storeId = null): string
+    {
+        return $this->getStoreBaseUrl($storeId) . $this->getTagRequestPath($urlKey, $storeId);
+    }
+
+    /**
+     * Absolute URL of the RSS feed.
+     *
+     * @param int|null $storeId
+     * @return string
+     */
+    public function getRssUrl(?int $storeId = null): string
+    {
+        return $this->getStoreBaseUrl($storeId) . $this->getRssRequestPath($storeId);
+    }
+
+    /**
      * Request path of the blog home, e.g. "blog".
      *
      * @param int|null $storeId
@@ -103,6 +142,43 @@ class Url
     }
 
     /**
+     * Request path of an author, e.g. "blog/author/jane-doe".
+     *
+     * @param string $urlKey
+     * @param int|null $storeId
+     * @return string
+     */
+    public function getAuthorRequestPath(string $urlKey, ?int $storeId = null): string
+    {
+        return $this->config->getUrlPrefix($storeId) . '/'
+            . $this->config->getAuthorUrlPrefix($storeId) . '/' . $urlKey;
+    }
+
+    /**
+     * Request path of a tag, e.g. "blog/tag/recipes".
+     *
+     * @param string $urlKey
+     * @param int|null $storeId
+     * @return string
+     */
+    public function getTagRequestPath(string $urlKey, ?int $storeId = null): string
+    {
+        return $this->config->getUrlPrefix($storeId) . '/'
+            . $this->config->getTagUrlPrefix($storeId) . '/' . $urlKey;
+    }
+
+    /**
+     * Request path of the RSS feed, e.g. "blog/rss".
+     *
+     * @param int|null $storeId
+     * @return string
+     */
+    public function getRssRequestPath(?int $storeId = null): string
+    {
+        return $this->config->getUrlPrefix($storeId) . '/' . self::RSS_PATH;
+    }
+
+    /**
      * Internal route of a post.
      *
      * @param int $postId
@@ -122,6 +198,38 @@ class Url
     public function getCategoryTargetPath(int $categoryId): string
     {
         return self::FRONT_NAME . '/category/view/id/' . $categoryId;
+    }
+
+    /**
+     * Internal route of an author page.
+     *
+     * @param int $authorId
+     * @return string
+     */
+    public function getAuthorTargetPath(int $authorId): string
+    {
+        return self::FRONT_NAME . '/author/view/id/' . $authorId;
+    }
+
+    /**
+     * Internal route of a tag page.
+     *
+     * @param int $tagId
+     * @return string
+     */
+    public function getTagTargetPath(int $tagId): string
+    {
+        return self::FRONT_NAME . '/tag/view/id/' . $tagId;
+    }
+
+    /**
+     * Internal route of the RSS feed.
+     *
+     * @return string
+     */
+    public function getRssTargetPath(): string
+    {
+        return self::FRONT_NAME . '/' . self::RSS_PATH;
     }
 
     /**
@@ -153,6 +261,40 @@ class Url
         }
         $alias = trim((string)$request->getAlias(UrlInterface::REWRITE_REQUEST_PATH_ALIAS), '/');
         return $alias === trim($expectedPath, '/');
+    }
+
+    /**
+     * Store view in which the admin opens a post: the default one when it shows the post, else
+     * the first that does.
+     *
+     * @param int[] $storeIds store views of the post; 0 = all
+     * @return int
+     */
+    public function getStoreIdForAdmin(array $storeIds): int
+    {
+        $defaultId = (int)$this->storeManager->getDefaultStoreView()?->getId();
+        $isShownInDefault = !$storeIds || array_intersect([Store::DEFAULT_STORE_ID, $defaultId], $storeIds);
+        return $isShownInDefault ? $defaultId : (int)reset($storeIds);
+    }
+
+    /**
+     * Make a link from the admin open in its store view, when the address alone does not tell
+     * which one (several store views on one domain, without the store code in URLs).
+     *
+     * @param string $url
+     * @param int $storeId
+     * @return string
+     */
+    public function addStoreParam(string $url, int $storeId): string
+    {
+        $default = $this->storeManager->getDefaultStoreView();
+        if (!$default || (int)$default->getId() === $storeId
+            || $this->getStoreBaseUrl($storeId) !== $this->getStoreBaseUrl((int)$default->getId())
+        ) {
+            return $url;
+        }
+        return $url . (str_contains($url, '?') ? '&' : '?')
+            . StoreManagerInterface::PARAM_NAME . '=' . $this->storeManager->getStore($storeId)->getCode();
     }
 
     /**

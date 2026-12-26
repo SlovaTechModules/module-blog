@@ -98,6 +98,9 @@ class Save extends Post implements HttpPostActionInterface
             $this->messageManager->addExceptionMessage($e, __('Something went wrong while saving: %1', $e->getMessage()));
         }
 
+        // The form shows SKUs and a text with the tags, the post data has product ids and names.
+        $data['related_skus'] = (string)$this->getRequest()->getPostValue('related_skus');
+        $data['tags'] = (string)$this->getRequest()->getPostValue('tags');
         $this->dataPersistor->set('slova_blog_post', $data);
         return $resultRedirect->setPath('*/*/edit', ['post_id' => $id]);
     }

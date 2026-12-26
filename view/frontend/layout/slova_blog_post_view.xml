@@ -1,10 +1,9 @@
 <?xml version="1.0"?>
-<!-- A single post. catalog_list_item brings Hyvä's product card for the related products slider. -->
+<!-- A single post. On Hyvä, hyva_slova_blog_post_view.xml switches the related products to Hyvä's cards. -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       layout="2columns-right"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <update handle="slova_blog_default"/>
-    <update handle="catalog_list_item"/>
     <body>
         <referenceBlock name="head.additional">
             <block class="Slova\Blog\Block\Head\StructuredData"
@@ -12,7 +11,18 @@
                    template="Slova_Blog::head/structured-data.phtml"/>
             <block class="Magento\Framework\View\Element\Template"
                    name="slova.blog.head.post.css"
-                   template="Slova_Blog::head/post-css.phtml"/>
+                   template="Slova_Blog::head/post-css.phtml">
+                <arguments>
+                    <argument name="style_view_model" xsi:type="object">Slova\Blog\ViewModel\Style</argument>
+                </arguments>
+            </block>
+            <block class="Slova\Blog\Block\Author"
+                   name="slova.blog.head.author.css"
+                   template="Slova_Blog::head/author-css.phtml">
+                <arguments>
+                    <argument name="style_view_model" xsi:type="object">Slova\Blog\ViewModel\Style</argument>
+                </arguments>
+            </block>
         </referenceBlock>
         <referenceBlock name="slova.blog.header.band">
             <arguments>
@@ -26,6 +36,37 @@
                 <arguments>
                     <argument name="image_view_model" xsi:type="object">Slova\Blog\ViewModel\Image</argument>
                 </arguments>
+                <block class="Slova\Blog\Block\Author"
+                       name="slova.blog.post.author"
+                       as="author"
+                       template="Slova_Blog::author/box.phtml">
+                    <arguments>
+                        <argument name="image_view_model" xsi:type="object">Slova\Blog\ViewModel\Image</argument>
+                    </arguments>
+                </block>
+                <block class="Slova\Blog\Block\RelatedProducts"
+                       name="slova.blog.post.related"
+                       as="related"
+                       template="Slova_Blog::post/related.phtml">
+                    <!-- Luma: the swatches of configurable products, as on category pages. -->
+                    <block class="Magento\Framework\View\Element\RendererList"
+                           name="slova.blog.post.related.details.renderers"
+                           as="details.renderers">
+                        <block class="Magento\Framework\View\Element\Template"
+                               name="slova.blog.post.related.details.renderers.default"
+                               as="default"/>
+                        <block class="Magento\Swatches\Block\Product\Renderer\Listing\Configurable"
+                               name="slova.blog.post.related.details.renderers.configurable"
+                               as="configurable"
+                               template="Magento_Swatches::product/listing/renderer.phtml"
+                               ifconfig="catalog/frontend/show_swatches_in_product_list">
+                            <arguments>
+                                <argument name="configurable_view_model"
+                                          xsi:type="object">Magento\Swatches\ViewModel\Product\Renderer\Configurable</argument>
+                            </arguments>
+                        </block>
+                    </block>
+                </block>
             </block>
         </referenceContainer>
     </body>

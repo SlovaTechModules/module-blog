@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- Product page: the posts that list the product, under everything else. -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content.aside">
+            <block class="Slova\Blog\Block\ProductPosts"
+                   name="slova.blog.product.posts"
+                   template="Slova_Blog::widget/latest-posts.phtml"
+                   ifconfig="slova_blog/product/enabled"
+                   after="-"/>
+        </referenceContainer>
+    </body>
+</page>

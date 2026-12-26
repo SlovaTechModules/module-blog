@@ -12,8 +12,11 @@ use Magento\Framework\DataObject\IdentityInterface;
 use Magento\Framework\Registry;
 use Magento\Framework\View\Element\Template;
 use Magento\Theme\Block\Html\Pager;
+use Slova\Blog\Api\Data\AuthorInterface;
 use Slova\Blog\Api\Data\CategoryInterface;
 use Slova\Blog\Api\Data\PostInterface;
+use Slova\Blog\Api\Data\TagInterface;
+use Slova\Blog\Model\Author;
 use Slova\Blog\Model\Category;
 use Slova\Blog\Model\Config;
 use Slova\Blog\Model\DateFormatter;
@@ -22,10 +25,11 @@ use Slova\Blog\Model\Post;
 use Slova\Blog\Model\ResourceModel\Category\CollectionFactory as CategoryCollectionFactory;
 use Slova\Blog\Model\ResourceModel\Post\Collection;
 use Slova\Blog\Model\ResourceModel\Post\CollectionFactory;
+use Slova\Blog\Model\Tag;
 use Slova\Blog\Model\Url as BlogUrl;
 
 /**
- * Post list of the blog home and of a category page.
+ * Post list of the blog home, of a category page, of an author page and of a tag page.
  *
  * Can also be created from code to show the latest posts elsewhere: set the
  * "page_size" data and a template of your own. Page title, meta data and
@@ -69,7 +73,7 @@ class PostList extends Template implements IdentityInterface
     }
 
     /**
-     * Published posts of the current page (and category, on a category page).
+     * Published posts of the current page (and category, author or tag, on their pages).
      *
      * @return Collection
      */
@@ -79,11 +83,20 @@ class PostList extends Template implements IdentityInterface
             $collection = $this->collectionFactory->create()
                 ->addActiveFilter()
                 ->addPublishedFilter()
+                ->addStoreFilter($this->getStoreId())
                 ->applyDefaultOrder();
 
             $category = $this->getCategory();
             if ($category) {
                 $collection->addCategoryFilter((int)$category->getId());
+            }
+            $author = $this->getAuthor();
+            if ($author) {
+                $collection->addAuthorFilter((int)$author->getId());
+            }
+            $tag = $this->getTag();
+            if ($tag) {
+                $collection->addTagFilter((int)$tag->getId());
             }
 
             $collection->setPageSize($this->getPageSize())->setCurPage($this->getRequestedPage());
@@ -115,6 +128,28 @@ class PostList extends Template implements IdentityInterface
     }
 
     /**
+     * Current author on an author page.
+     *
+     * @return Author|null
+     */
+    public function getAuthor(): ?Author
+    {
+        $author = $this->registry->registry('current_blog_author');
+        return $author instanceof Author ? $author : null;
+    }
+
+    /**
+     * Current tag on a tag page.
+     *
+     * @return Tag|null
+     */
+    public function getTag(): ?Tag
+    {
+        $tag = $this->registry->registry('current_blog_tag');
+        return $tag instanceof Tag ? $tag : null;
+    }
+
+    /**
      * Blog title (setting), for headings.
      *
      * @return string
@@ -125,13 +160,14 @@ class PostList extends Template implements IdentityInterface
     }
 
     /**
-     * Heading of the page: category name or blog title.
+     * Heading of the page: category, author or tag name, else the blog title.
      *
      * @return string
      */
     public function getHeading(): string
     {
-        return $this->getCategory() ? (string)$this->getCategory()->getName() : $this->getBlogTitle();
+        $entity = $this->getEntity();
+        return $entity ? (string)$entity->getName() : $this->getBlogTitle();
     }
 
     /**
@@ -288,6 +324,14 @@ class PostList extends Template implements IdentityInterface
         if ($category) {
             $tags[] = CategoryInterface::CACHE_TAG . '_' . $category->getId();
         }
+        $author = $this->getAuthor();
+        if ($author) {
+            $tags[] = AuthorInterface::CACHE_TAG . '_' . $author->getId();
+        }
+        $tag = $this->getTag();
+        if ($tag) {
+            $tags[] = TagInterface::CACHE_TAG . '_' . $tag->getId();
+        }
         return $tags;
     }
 
@@ -317,19 +361,35 @@ class PostList extends Template implements IdentityInterface
             return $this;
         }
 
-        $category = $this->getCategory();
+        $entity = $this->getEntity();
         $page = $this->getRequestedPage();
 
-        if ($category) {
-            $this->pageConfig->getTitle()->set((string)$category->getName());
-            $canonical = $this->blogUrl->getCategoryUrl((string)$category->getUrlKey());
-        } else {
-            $this->pageConfig->getTitle()->set($this->config->getMetaTitle());
-            $description = $this->config->getMetaDescription();
-            if ($description !== '') {
-                $this->pageConfig->setDescription($description);
+        if ($entity) {
+            $title = trim((string)$entity->getMetaTitle()) ?: (string)$entity->getName();
+            $description = trim((string)$entity->getMetaDescription());
+            if ($description === '' && $entity instanceof Author) {
+                $description = $this->filterManager->truncate(
+                    trim((string)preg_replace('/\s+/', ' ', strip_tags((string)$entity->getBio()))),
+                    ['length' => 160, 'breakWords' => false]
+                );
             }
+            $urlKey = (string)$entity->getUrlKey();
+            $canonical = match (true) {
+                $entity instanceof Author => $this->blogUrl->getAuthorUrl($urlKey),
+                $entity instanceof Tag => $this->blogUrl->getTagUrl($urlKey),
+                default => $this->blogUrl->getCategoryUrl($urlKey),
+            };
+            if ($entity instanceof Tag && $this->getPosts()->getSize() < TagInterface::MIN_POSTS_TO_INDEX) {
+                $this->pageConfig->setRobots('NOINDEX,FOLLOW');
+            }
+        } else {
+            $title = $this->config->getMetaTitle();
+            $description = $this->config->getMetaDescription();
             $canonical = $this->blogUrl->getBaseUrl();
+        }
+        $this->pageConfig->getTitle()->set($title);
+        if ($description !== '') {
+            $this->pageConfig->setDescription($description);
         }
         if ($page > 1) {
             $canonical .= '?p=' . $page;
@@ -344,19 +404,34 @@ class PostList extends Template implements IdentityInterface
                 'link' => $this->_storeManager->getStore()->getBaseUrl(),
             ]);
             $blogCrumb = ['label' => $this->getBlogTitle(), 'title' => $this->getBlogTitle()];
-            if ($category) {
+            if ($entity) {
                 $blogCrumb['link'] = $this->blogUrl->getBaseUrl();
             }
             $breadcrumbs->addCrumb('blog', $blogCrumb);
-            if ($category) {
-                $breadcrumbs->addCrumb('blog_category', [
-                    'label' => $category->getName(),
-                    'title' => $category->getName(),
+            if ($entity) {
+                $crumb = match (true) {
+                    $entity instanceof Author => 'blog_author',
+                    $entity instanceof Tag => 'blog_tag',
+                    default => 'blog_category',
+                };
+                $breadcrumbs->addCrumb($crumb, [
+                    'label' => $entity->getName(),
+                    'title' => $entity->getName(),
                 ]);
             }
         }
 
         return $this;
+    }
+
+    /**
+     * What the page is about: a category, an author or a tag; null on the blog home.
+     *
+     * @return Category|Author|Tag|null
+     */
+    private function getEntity(): Category|Author|Tag|null
+    {
+        return $this->getCategory() ?? $this->getAuthor() ?? $this->getTag();
     }
 
     /**
@@ -370,6 +445,16 @@ class PostList extends Template implements IdentityInterface
     }
 
     /**
+     * Current store view.
+     *
+     * @return int
+     */
+    private function getStoreId(): int
+    {
+        return (int)$this->_storeManager->getStore()->getId();
+    }
+
+    /**
      * Load active categories once, keyed by id.
      *
      * @return void
@@ -380,7 +465,10 @@ class PostList extends Template implements IdentityInterface
             return;
         }
         $this->categoriesById = [];
-        foreach ($this->categoryCollectionFactory->create()->addActiveFilter() as $category) {
+        $categories = $this->categoryCollectionFactory->create()
+            ->addActiveFilter()
+            ->addStoreFilter($this->getStoreId());
+        foreach ($categories as $category) {
             $this->categoriesById[(int)$category->getId()] = $category;
         }
     }
