@@ -156,7 +156,7 @@ class Resizer
         if (!is_file($absolute)) {
             return [0, 0];
         }
-        $info = @getimagesize($absolute); // phpcs:ignore Generic.PHP.NoSilencedErrors
+        $info = $this->quietly(static fn () => getimagesize($absolute));
         if (!$info) {
             return [0, 0];
         }
@@ -254,7 +254,7 @@ class Resizer
             throw new \RuntimeException('Source not found: ' . $sourcePath);
         }
 
-        $info = @getimagesize($srcAbs); // phpcs:ignore Generic.PHP.NoSilencedErrors
+        $info = $this->quietly(static fn () => getimagesize($srcAbs));
         if (!$info) {
             throw new \RuntimeException('Cannot read image: ' . $sourcePath);
         }
@@ -288,10 +288,10 @@ class Resizer
         if (!$mediaDir->isDirectory($cacheDir)) {
             $mediaDir->create($cacheDir);
         }
-        $dstAbs = $mediaDir->getAbsolutePath($cachedPath);
         // Written beside the copy and renamed over it: a copy made again (original replaced)
         // may be served to other visitors at that moment, and must never be half-written.
-        $tmpAbs = $dstAbs . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $tmpPath = $cachedPath . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $tmpAbs = $mediaDir->getAbsolutePath($tmpPath);
 
         $ok = match ($format) {
             'webp' => imagewebp($dst, $tmpAbs, self::QUALITY_WEBP),
@@ -300,10 +300,20 @@ class Resizer
             default => false,
         };
 
-        // phpcs:ignore Generic.PHP.NoSilencedErrors
-        if (!$ok || !@rename($tmpAbs, $dstAbs)) {
-            @unlink($tmpAbs); // phpcs:ignore Generic.PHP.NoSilencedErrors
-            throw new \RuntimeException('Failed to write ' . $cachedPath);
+        try {
+            if (!$ok || !$mediaDir->renameFile($tmpPath, $cachedPath)) {
+                throw new \RuntimeException('Failed to write ' . $cachedPath);
+            }
+        } catch (\Throwable $e) {
+            try {
+                if ($mediaDir->isFile($tmpPath)) {
+                    $mediaDir->delete($tmpPath);
+                }
+            } catch (\Throwable) {
+                // The leftover .tmp file is harmless: the next copy uses a new name.
+                $this->logger->debug('Slova Blog: could not delete ' . $tmpPath);
+            }
+            throw new \RuntimeException('Failed to write ' . $cachedPath, 0, $e);
         }
     }
 
@@ -333,16 +343,40 @@ class Resizer
      */
     private function openImage(string $absPath, int $type): ?\GdImage
     {
-        $img = match ($type) {
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($absPath), // phpcs:ignore Generic.PHP.NoSilencedErrors
-            IMAGETYPE_PNG => @imagecreatefrompng($absPath), // phpcs:ignore Generic.PHP.NoSilencedErrors
-            IMAGETYPE_GIF => @imagecreatefromgif($absPath), // phpcs:ignore Generic.PHP.NoSilencedErrors
-            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp')
-                ? @imagecreatefromwebp($absPath) // phpcs:ignore Generic.PHP.NoSilencedErrors
-                : false,
+        $img = $this->quietly(static fn () => match ($type) {
+            IMAGETYPE_JPEG => imagecreatefromjpeg($absPath),
+            IMAGETYPE_PNG => imagecreatefrompng($absPath),
+            IMAGETYPE_GIF => imagecreatefromgif($absPath),
+            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? imagecreatefromwebp($absPath) : false,
             default => false,
-        };
-        return $img ?: null;
+        });
+        return $img instanceof \GdImage ? $img : null;
+    }
+
+    /**
+     * Run a GD call that may raise a warning on a damaged file (cut-off upload, wrong extension).
+     *
+     * The warning is not reported and the call counts as failed: the page then shows the
+     * original image instead of a resized copy, as it did with the "@" operator.
+     *
+     * @param callable $call
+     * @return mixed the call's result, or false if it raised a warning or an error
+     */
+    private function quietly(callable $call): mixed
+    {
+        $failed = false;
+        set_error_handler(static function () use (&$failed): bool {
+            $failed = true;
+            return true;
+        });
+        try {
+            $result = $call();
+        } catch (\Throwable) {
+            $failed = true;
+        } finally {
+            restore_error_handler();
+        }
+        return $failed ? false : $result;
     }
 
     /**

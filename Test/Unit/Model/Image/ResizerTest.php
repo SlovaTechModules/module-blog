@@ -107,6 +107,27 @@ class ResizerTest extends TestCase
     }
 
     /**
+     * A damaged file (not an image, or a JPEG cut off during upload) must not break the page:
+     * no warning escapes, the original URL is used and no temporary file is left behind.
+     *
+     * @return void
+     */
+    public function testDamagedImageFallsBackToTheOriginalUrl(): void
+    {
+        $resizer = $this->resizer();
+        file_put_contents($this->media . '/slova/blog/broken.jpg', str_repeat('not an image ', 50));
+        $this->assertSame(self::MEDIA_URL . 'slova/blog/broken.jpg', $resizer->process('slova/blog/broken.jpg', 400));
+        $this->assertSame([0, 0], $resizer->dimensionsAt('slova/blog/broken.jpg', 400));
+
+        $this->writeJpeg('slova/blog/cut.jpg', 1000, 500, [255, 0, 0], time() - 120);
+        $bytes = (string)file_get_contents($this->media . '/slova/blog/cut.jpg');
+        file_put_contents($this->media . '/slova/blog/cut.jpg', substr($bytes, 0, 200));
+        $url = $resizer->process('slova/blog/cut.jpg', 400);
+        $this->assertStringStartsWith(self::MEDIA_URL, $url);
+        $this->assertSame([], glob($this->media . '/slova_blog_resized/webp/400/slova/blog/*.tmp'));
+    }
+
+    /**
      * Resizer on the temporary media directory.
      *
      * @return Resizer
@@ -120,6 +141,11 @@ class ResizerTest extends TestCase
             $dir = $this->media . '/' . $path;
             return is_dir($dir) || mkdir($dir, 0777, true);
         });
+        $directory->method('isFile')->willReturnCallback(fn ($path) => is_file($this->media . '/' . $path));
+        $directory->method('renameFile')->willReturnCallback(
+            fn ($from, $to) => rename($this->media . '/' . $from, $this->media . '/' . $to)
+        );
+        $directory->method('delete')->willReturnCallback(fn ($path) => unlink($this->media . '/' . $path));
 
         $filesystem = $this->createMock(Filesystem::class);
         $filesystem->method('getDirectoryRead')->willReturn($directory);
@@ -151,7 +177,6 @@ class ResizerTest extends TestCase
         $image = imagecreatetruecolor($width, $height);
         imagefill($image, 0, 0, imagecolorallocate($image, ...$rgb));
         imagejpeg($image, $this->media . '/' . $path, 95);
-        imagedestroy($image);
         touch($this->media . '/' . $path, $mtime);
         clearstatcache();
     }
@@ -169,7 +194,6 @@ class ResizerTest extends TestCase
         $color = imagecolorsforindex($image, imagecolorat($image, 10, 10));
         $round = fn (int $c): int => $c < 64 ? 0 : ($c > 191 ? 255 : 128);
         $result = [imagesx($image), imagesy($image), [$round($color['red']), $round($color['green']), $round($color['blue'])]];
-        imagedestroy($image);
         return $result;
     }
 }
