@@ -2,7 +2,7 @@
     "name": "slova/module-blog",
     "description": "Free shoppable blog for Magento 2, on Hyvä and Luma: bidirectional links between posts and products, save & preview, authors, tags, categories, WebP images, SEO (your own URLs, 301 redirects, structured data, sitemap) and zero layout shift.",
     "type": "magento2-module",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "license": "MIT",
     "keywords": [
         "magento2",

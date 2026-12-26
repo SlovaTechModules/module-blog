@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-12-26
+
+- The image resizer no longer hides PHP warnings with the `@` operator, so the code passes Adobe's Code Sniffer. A damaged picture still shows the original image, as before. Nothing changes in how the blog works or looks.
+- Same features as 1.2.0, which is no longer on Packagist: update to 1.2.1.
+
 ## 1.2.0 — 2026-12-26
 
 - **Luma.** The blog now works on Luma and themes based on it as well as on Hyvä, from the same package: lists, posts, categories, the Latest Posts widget and previews. Related products use the theme's own product cards, with swatches, Add to Cart, wish list and compare. Hyvä is no longer a Composer requirement. On Hyvä nothing changes in how the blog looks.
